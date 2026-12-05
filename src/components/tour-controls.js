@@ -1,0 +1,27 @@
+import { canAdvance } from '../domain/demo-state.js';
+
+const stepNames = ['材料接入', 'AI 解析', '规则校验', '专家复核', '采购评审', '价值追踪'];
+
+export function renderTourControls(step, state, { readOnly = false } = {}) {
+  const advance = canAdvance({ ...state, currentStep: step });
+  return `
+    <div class="tour-progress" aria-label="演示进度">
+      ${stepNames.map((name, index) => {
+        const number = index + 1;
+        const status = number === step ? 'current' : number < step ? 'done' : '';
+        return `<div class="tour-progress-item ${status}"><span>${number}</span><small>${name}</small></div>`;
+      }).join('')}
+    </div>
+    <div class="tour-actions">
+      <div>
+        <button class="button button-quiet" data-action="tour-exit">退出演示</button>
+        <button class="button button-quiet" data-action="tour-restart">重新开始</button>
+      </div>
+      <div>
+        ${step > 1 ? '<button class="button button-secondary" data-action="tour-previous">上一步</button>' : ''}
+        ${readOnly ? '<button class="button button-primary" data-action="tour-restart">从头亲自体验</button>' : step < 6 ? `<button class="button button-primary" data-action="tour-next" ${advance ? '' : 'disabled'}>下一步</button>` : '<a class="button button-primary" href="#/system/dashboard">继续自由探索</a>'}
+      </div>
+    </div>
+  `;
+}
+

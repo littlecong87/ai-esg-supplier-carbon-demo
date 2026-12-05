@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  createReadOnlySnapshot,
   createInitialDemoState,
   transitionDemo,
 } from '../src/domain/demo-state.js';
@@ -79,5 +80,48 @@ test('transitions do not mutate their input and reset returns a fresh initial st
   assert.deepEqual(initial, snapshot);
   assert.notDeepEqual(changed, initial);
   assert.deepEqual(transitionDemo(changed, { type: 'RESET_DEMO' }), createInitialDemoState());
+});
+
+test('anomaly confirmation records an auditable review event', () => {
+  const initial = createInitialDemoState();
+  const reviewed = transitionDemo(initial, {
+    type: 'CONFIRM_ANOMALY',
+    id: 'transport-missing',
+  });
+
+  assert.equal(reviewed.reviewHistory.length, 1);
+  assert.deepEqual(reviewed.reviewHistory[0], {
+    anomalyId: 'transport-missing',
+    action: 'confirmed',
+    reviewer: '碳管理专家 · 李敏',
+  });
+});
+
+test('exit and resume preserve the current business state', () => {
+  let state = createInitialDemoState();
+  state = transitionDemo(state, { type: 'COMPLETE_STEP_ACTION', step: 1 });
+  state = transitionDemo(state, { type: 'NEXT_STEP' });
+  state = transitionDemo(state, { type: 'EXIT_TOUR' });
+
+  assert.equal(state.inTour, false);
+  assert.equal(state.currentStep, 2);
+  assert.equal(state.completedSteps.includes(1), true);
+
+  const resumed = transitionDemo(state, { type: 'RESUME_TOUR' });
+  assert.equal(resumed.inTour, true);
+  assert.equal(resumed.currentStep, 2);
+  assert.equal(resumed.completedSteps.includes(1), true);
+});
+
+test('read-only deep-link snapshots contain all prerequisites for their step', () => {
+  const procurement = createReadOnlySnapshot(5);
+  assert.equal(procurement.currentStep, 5);
+  assert.equal(procurement.metricsReleased, true);
+  assert.equal(procurement.procurementCitation.accepted, false);
+
+  const valueSummary = createReadOnlySnapshot(6);
+  assert.equal(valueSummary.currentStep, 6);
+  assert.equal(valueSummary.metricsReleased, true);
+  assert.equal(valueSummary.procurementCitation.accepted, true);
 });
 
