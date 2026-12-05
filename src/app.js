@@ -3,6 +3,7 @@ import { parseRoute, navigate } from './router.js';
 import { renderLanding } from './views/landing.js';
 import { renderTour } from './views/tour.js';
 import { renderAppShell, renderModulePlaceholder } from './components/app-shell.js';
+import { getModule } from './views/module-registry.js';
 
 const root = document.querySelector('#app');
 function loadState() {
@@ -15,6 +16,11 @@ function loadState() {
 
 let state = loadState();
 let hasSession = sessionStorage.getItem('ai-esg-demo-session') === 'active';
+const uiState = {
+  supplierFilter: '全部',
+  selectedSupplier: 'supplier-huachen',
+  remediationClosed: false,
+};
 
 function markSession() {
   hasSession = true;
@@ -43,7 +49,7 @@ export function renderApp(target, route, currentState) {
   const displayState = route.readOnlySnapshot ? createReadOnlySnapshot(route.step || 1) : currentState;
   const content = route.name === 'tour'
     ? renderTour(route.readOnlySnapshot ? route.step : currentState.currentStep, displayState, { readOnly: route.readOnlySnapshot })
-    : renderModulePlaceholder(module);
+    : getModule(module).render(displayState, { readOnly: route.readOnlySnapshot, uiState });
   target.innerHTML = renderAppShell({
     activeModule: module,
     content,
@@ -73,6 +79,25 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'toggle-menu') {
     document.querySelector('.sidebar')?.classList.toggle('open');
+  }
+  if (action === 'resume-tour') {
+    markSession();
+    state = transitionDemo(state, { type: 'RESUME_TOUR' });
+    saveState();
+    navigate(`tour/${state.currentStep}`);
+  }
+  if (action === 'filter-suppliers') {
+    uiState.supplierFilter = event.target.closest('[data-filter]').dataset.filter;
+    renderCurrentRoute();
+  }
+  if (action === 'select-supplier') {
+    uiState.selectedSupplier = event.target.closest('[data-id]').dataset.id;
+    renderCurrentRoute();
+  }
+  if (action === 'open-validation') navigate('system/ai-validation');
+  if (action === 'mark-remediation') {
+    uiState.remediationClosed = true;
+    renderCurrentRoute();
   }
   if (action === 'complete-step') applyAction({ type: 'COMPLETE_STEP_ACTION', step: Number(event.target.closest('[data-step]').dataset.step) });
   if (action === 'confirm-anomaly') applyAction({ type: 'CONFIRM_ANOMALY', id: event.target.closest('[data-id]').dataset.id });

@@ -1,12 +1,4 @@
-const labels = {
-  dashboard: '经营驾驶舱',
-  suppliers: '供应商数据',
-  'ai-validation': 'AI 核验中心',
-  'expert-review': '专家复核台',
-  procurement: '绿色采购评审',
-  remediation: '整改与价值追踪',
-  about: '作品说明',
-};
+import { moduleRegistry, getModule } from '../views/module-registry.js';
 
 export function renderAppShell({ activeModule, content, readOnlySnapshot = false }) {
   return `
@@ -17,8 +9,8 @@ export function renderAppShell({ activeModule, content, readOnlySnapshot = false
           <span><strong>Carbon Trust AI</strong><small>高聪 · 产品概念验证</small></span>
         </a>
         <nav class="side-nav" aria-label="产品模块">
-          ${Object.entries(labels).map(([id, label]) => `
-            <a href="#/system/${id}" class="${activeModule === id ? 'active' : ''}"><span>${label}</span></a>
+          ${moduleRegistry.map(({ id, navLabel, route }) => `
+            <a href="${route}" class="${activeModule === id ? 'active' : ''}"><span>${navLabel}</span></a>
           `).join('')}
         </nav>
         <div class="sidebar-foot">
@@ -29,7 +21,7 @@ export function renderAppShell({ activeModule, content, readOnlySnapshot = false
       <div class="product-main">
         <header class="product-topbar">
           <button class="mobile-menu" data-action="toggle-menu" aria-label="打开产品导航">菜单</button>
-          <div><strong>${labels[activeModule] || '产品系统'}</strong><small>AI 驱动供应商碳数据可信治理</small></div>
+          <div><strong>${getModule(activeModule).title}</strong><small>AI 驱动供应商碳数据可信治理</small></div>
           <a class="button button-quiet" href="#/">返回作品介绍</a>
         </header>
         ${readOnlySnapshot ? `
