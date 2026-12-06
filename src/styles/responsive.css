@@ -15,10 +15,9 @@
   .product-topbar > div strong { font-size: .92rem; }
   .product-topbar > div small { display: none; }
   .product-content { padding-inline: 12px; }
-  .guide-panel, .workspace-card, .task-card, .supplier-scorecard, .citation-card, .value-summary,
+  .workspace-card, .task-card, .supplier-scorecard, .citation-card, .value-summary,
   .chart-card, .todo-card, .value-chain-card, .comparison-card, .decision-card, .timeline-card,
   .impact-card, .about-hero, .production-path { padding: 18px; }
-  .guide-panel h2 { font-size: 1.45rem; }
   .next-action-guide { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; width: min(280px, calc(100vw - 24px)); max-height: min(200px, calc(100vh - 32px)); padding: 10px 12px; }
   .next-action-marker { width: 28px; height: 28px; font-size: .9rem; }
   .tour-progress-item { gap: 5px; }

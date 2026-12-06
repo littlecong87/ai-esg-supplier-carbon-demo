@@ -6,61 +6,6 @@ import { escapeHtml, renderSupplementFields } from '../components/expert-anomaly
 import { renderTourControls } from '../components/tour-controls.js';
 import { getNextActionGuide } from '../domain/next-action-guide.js';
 
-const guideCopy = [
-  {
-    problem: '供应商数据来自 PDF、Excel 和业务系统接口，格式与口径不一，原始数据尚未核验。',
-    action: '统一接入文件与 SRM、ERP、MES、EMS 系统数据，识别供应商、工厂、物料与报告期。',
-    boundary: '原始数据保持“待核验”，不能直接进入采购或披露。',
-    result: '把分散材料组织成可继续校验的一组数据对象。',
-  },
-  {
-    problem: '专家逐页寻找字段和证据，核验成本随材料规模快速增加。',
-    action: 'AI 提取字段、映射指标，并把结果定位到原文页码。',
-    boundary: 'AI 只负责提取与解释，不修改正式核算口径。',
-    result: '28 个字段完成结构化，3 个疑点进入规则校验。',
-  },
-  {
-    problem: '边界、因子和凭证期间不一致，可能让错误结果进入业务。',
-    action: '规则逐项核对边界、因子和凭证期间；每项异常展示处理建议，由专家确认后再生成补件任务。',
-    boundary: '规则提示风险，专家判断是否构成实际问题。',
-    result: '形成可追踪的补件任务、责任人和关闭条件。',
-  },
-  {
-    problem: '确认异常后，如果没有补件、复验和放行，问题仍不会真正关闭。',
-    action: '补齐运输数据、更新因子、补交凭证，再由专家逐项复验。',
-    boundary: '只有专家确认三项关闭条件后，系统才放行可信指标。',
-    result: '指标获得正式业务使用资格，过程与责任完整留痕。',
-  },
-  {
-    problem: '可信碳结果如果停留在核算页面，仍然无法产生经营价值。',
-    action: '采购评审显式引用已核验指标，并记录引用人和时间。',
-    boundary: '系统提供依据，不自动决定供应商选择或采购权重。',
-    result: '首次形成“可信数据被业务采纳”的可验证证据。',
-  },
-  {
-    problem: '项目不能只证明 AI 做了什么，还要证明业务结果是否改善。',
-    action: '持续跟踪工时、覆盖、采纳、整改关闭和同口径碳变化。',
-    boundary: '口径修正不冒充减排，碳变化使用独立历史同口径基线。',
-    result: '形成效率、可信、业务采纳和整改四类价值证据。',
-  },
-];
-
-function renderGuide(step) {
-  const copy = guideCopy[step - 1];
-  return `
-    <aside class="guide-panel">
-      <span class="guide-step">体验步骤 ${step} / 6</span>
-      <h2>${['接入供应商材料', 'AI 解析与证据定位', '确认数据异常', '专家复核与指标放行', '把结果用于采购评审', '验证业务价值'][step - 1]}</h2>
-      <dl class="guide-list">
-        <div><dt>当前问题</dt><dd>${copy.problem}</dd></div>
-        <div><dt>产品动作</dt><dd>${copy.action}</dd></div>
-        <div><dt>人机边界</dt><dd>${copy.boundary}</dd></div>
-        <div><dt>业务结果</dt><dd>${copy.result}</dd></div>
-      </dl>
-    </aside>
-  `;
-}
-
 function focusAttr(guide, target) {
   return guide?.target === target ? ' data-guide-focus="true"' : '';
 }
@@ -168,7 +113,7 @@ export function renderTour(step, state, { readOnly = false, uiState = {} } = {})
   return `
     <section class="tour-shell ${readOnly ? 'read-only' : ''}">
       ${readOnly ? '<div class="snapshot-banner inline"><strong>只读示例快照</strong><span>页面已补齐前置状态，便于通过直链独立阅读。</span></div>' : ''}
-      <div class="tour-grid">${renderGuide(step)}<div class="tour-workspace">${nextAction ? renderNextActionGuide(nextAction) : ''}${view}</div></div>
+      <div class="tour-workspace">${nextAction ? renderNextActionGuide(nextAction) : ''}${view}</div>
       ${renderTourControls(step, state, { readOnly, guide: nextAction })}
     </section>
   `;
