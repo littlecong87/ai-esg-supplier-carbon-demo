@@ -40,17 +40,22 @@ test('steps one and two point to their required action, then to next step', () =
 test('step three organizes supplement scope before generating the supplier task', () => {
   let state = completeStepsOneAndTwo();
   let guide = getNextActionGuide(3, state);
-  assert.equal(guide.target, 'add-anomaly-supplement');
-  assert.match(guide.instruction, /“加入补件清单”/);
-  assert.match(guide.instruction, /还剩 3 项/);
+  assert.equal(guide.target, 'set-anomaly-supplement');
+  assert.match(guide.instruction, /勾选需补充事项/);
+  assert.match(guide.instruction, /取消勾选/);
 
-  state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: state.anomalies[0].id });
+  state = transitionDemo(state, { type: 'SET_SUPPLEMENT_SELECTION', id: state.anomalies[0].id, selected: true });
   guide = getNextActionGuide(3, state);
-  assert.equal(guide.target, 'add-anomaly-supplement');
-  assert.match(guide.instruction, /还剩 2 项/);
+  assert.equal(guide.target, 'request-supplement');
+  assert.match(guide.instruction, /已勾选 1 项/);
 
-  for (const anomaly of state.anomalies.filter((item) => item.status === 'unresolved')) {
-    state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: anomaly.id });
+  state = transitionDemo(state, { type: 'SET_SUPPLEMENT_SELECTION', id: state.anomalies[0].id, selected: false });
+  guide = getNextActionGuide(3, state);
+  assert.equal(guide.target, 'set-anomaly-supplement');
+  assert.match(guide.instruction, /取消勾选/);
+
+  for (const anomaly of state.anomalies) {
+    state = transitionDemo(state, { type: 'SET_SUPPLEMENT_SELECTION', id: anomaly.id, selected: true });
   }
   assert.equal(getNextActionGuide(3, state).target, 'request-supplement');
 

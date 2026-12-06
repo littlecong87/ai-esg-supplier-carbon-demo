@@ -60,9 +60,10 @@ test('guided journey renders a contextual next-action prompt and focused target'
   assert.match(html, /data-action="tour-next"[^>]*data-guide-focus="true"|data-guide-focus="true"[^>]*data-action="tour-next"/);
 });
 
-test('read-only snapshots explain the scenario without actionable next-step prompts', () => {
+test('read-only snapshots retain a contextual prompt for resuming the guided journey', () => {
   const html = renderTour(4, createReadOnlySnapshot(4), { readOnly: true });
-  assert.equal(html.includes('next-action-guide'), false);
+  assert.equal(html.includes('next-action-guide'), true);
+  assert.match(html, /从当前步骤开始引导/);
   assert.equal(html.includes('data-guide-focus="true"'), false);
 });
 
