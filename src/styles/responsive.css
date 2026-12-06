@@ -19,8 +19,8 @@
   .chart-card, .todo-card, .value-chain-card, .comparison-card, .decision-card, .timeline-card,
   .impact-card, .about-hero, .production-path { padding: 18px; }
   .guide-panel h2 { font-size: 1.45rem; }
-  .next-action-guide { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; width: min(360px, calc(100vw - 24px)); max-height: min(260px, calc(100vh - 32px)); padding: 14px; }
-  .next-action-marker { width: 36px; height: 36px; font-size: 1.05rem; }
+  .next-action-guide { grid-template-columns: 28px minmax(0, 1fr); gap: 8px; width: min(280px, calc(100vw - 24px)); max-height: min(200px, calc(100vh - 32px)); padding: 10px 12px; }
+  .next-action-marker { width: 28px; height: 28px; font-size: .9rem; }
   .tour-progress-item { gap: 5px; }
   .tour-progress-item small { font-size: .7rem; }
   .tour-actions { padding: 10px 12px max(10px, env(safe-area-inset-bottom)); }
