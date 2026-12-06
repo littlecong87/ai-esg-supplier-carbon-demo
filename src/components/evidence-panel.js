@@ -218,12 +218,16 @@ export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldI
         </div>
       </section>
       <section class="field-panel">
-        <div class="panel-heading"><div class="field-panel-heading"><nav class="field-parse-status-tabs" aria-label="AI 解析状态" role="tablist"><button type="button" class="field-parse-tab ${fieldParseStatus === 'parsed' ? 'active parsed' : ''}" role="tab" aria-selected="${fieldParseStatus === 'parsed'}" data-action="select-field-parse-status" data-parse-status="parsed" data-first-field="${fields[0].id}" data-first-evidence="${fields[0].sources[0].evidenceId}">AI 已解析 <small>28</small></button><button type="button" class="field-parse-tab ${fieldParseStatus === 'unparsed' ? 'active unparsed' : ''}" role="tab" aria-selected="${fieldParseStatus === 'unparsed'}" data-action="select-field-parse-status" data-parse-status="unparsed" data-first-field="${unparsedFields[0].id}" data-first-evidence="${unparsedFields[0].sources[0].evidenceId}">AI 未解析 <small>2</small></button></nav><h3>结构化字段与来源定位</h3></div><span>${fieldParseStatus === 'parsed' ? '已解析字段 28 / 30' : '未解析字段 2 / 30'}</span></div>
+        <div class="panel-heading"><div class="field-panel-heading"><h3>结构化字段与来源定位</h3></div><span>关键字段 ${fieldParseStatus === 'parsed' ? '28 / 30' : '2 / 30'}</span></div>
         <p class="field-panel-intro">${fieldParseStatus === 'parsed' ? '点击字段卡片可定位左侧来源位置；识别率低于 95% 的字段会标记并建议人工复核。可手动修正字段值，系统保留原识别值、修正说明与来源记录。' : '当前未解析的 2 项均为上游运输活动字段：报告说明未提供相关明细，因此 AI 无法提取。未解析不代表数值为 0，也不代表系统核验通过。'}</p>
+        <nav class="field-parse-status-tabs" aria-label="AI 解析状态" role="tablist">
+          <button id="parse-tab-parsed" type="button" class="field-parse-tab ${fieldParseStatus === 'parsed' ? 'active parsed' : ''}" role="tab" aria-selected="${fieldParseStatus === 'parsed'}" aria-controls="parsed-field-results" data-action="select-field-parse-status" data-parse-status="parsed" data-first-field="${fields[0].id}" data-first-evidence="${fields[0].sources[0].evidenceId}"><span>AI 已解析</span><small>28 个字段</small></button>
+          <button id="parse-tab-unparsed" type="button" class="field-parse-tab ${fieldParseStatus === 'unparsed' ? 'active unparsed' : ''}" role="tab" aria-selected="${fieldParseStatus === 'unparsed'}" aria-controls="parsed-field-results" data-action="select-field-parse-status" data-parse-status="unparsed" data-first-field="${unparsedFields[0].id}" data-first-evidence="${unparsedFields[0].sources[0].evidenceId}"><span>AI 未解析</span><small>2 个字段</small></button>
+        </nav>
         ${fieldParseStatus === 'unparsed' ? '<div class="unparsed-field-summary"><strong>未解析原因</strong><span>报告第 18 页缺少运输方式、里程与载重 / 运输量；请补交运输台账，或由专家确认产品系统边界是否包含上游运输。</span></div>' : ''}
         <nav class="data-category-tabs" aria-label="字段业务分类">${categoryTabs}</nav>
         <p class="data-category-description">${categoryDescription}</p>
-        <div class="parsed-field-list">${displayedFields.map((field) => {
+        <div class="parsed-field-list" id="parsed-field-results" role="tabpanel" aria-labelledby="parse-tab-${fieldParseStatus}">${displayedFields.map((field) => {
           const lowConfidence = Number.parseFloat(field.confidence) < 95;
           const isEditing = editingFieldId === field.id;
           const confidenceClass = lowConfidence ? ' low-confidence' : '';

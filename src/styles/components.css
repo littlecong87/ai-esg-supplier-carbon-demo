@@ -129,11 +129,13 @@
 .doc-table-row.evidence-target-active > * { background: transparent; }
 .field-panel { display: flex; flex-direction: column; gap: 10px; }
 .field-panel-heading { display: grid; gap: 8px; }
-.field-parse-status-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-.field-parse-tab { padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-700); background: var(--white); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: inherit; font-size: .7rem; }
-.field-parse-tab small { color: inherit; opacity: .75; font-size: .64rem; }
-.field-parse-tab.active.parsed { border-color: #a8ddce; color: var(--green-700); background: var(--green-100); font-weight: 800; }
-.field-parse-tab.active.unparsed { border-color: #edcf9e; color: var(--amber-600); background: var(--amber-100); font-weight: 800; }
+.field-parse-status-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 2px 0 4px; }
+.field-parse-tab { min-height: 48px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-700); background: #f8fafc; display: flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer; font: inherit; font-size: .82rem; font-weight: 700; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.field-parse-tab:hover { border-color: #a9bac8; background: #f0f5f8; }
+.field-parse-tab:focus-visible { outline: 3px solid rgba(20, 102, 216, .28); outline-offset: 2px; }
+.field-parse-tab small { color: inherit; opacity: .82; font-size: .7rem; font-weight: 600; }
+.field-parse-tab.active.parsed { border-color: var(--green-600); color: #fff; background: var(--green-600); font-weight: 800; }
+.field-parse-tab.active.unparsed { border-color: var(--amber-600); color: #fff; background: var(--amber-600); font-weight: 800; }
 .unparsed-field-summary { padding: 10px 12px; border-left: 3px solid var(--amber-600); border-radius: 0 8px 8px 0; color: #785117; background: #fff8e8; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; font-size: .73rem; line-height: 1.5; }
 .unparsed-field-summary strong { color: #805922; }
 .status-success { color: var(--green-600); background: var(--green-100); }
