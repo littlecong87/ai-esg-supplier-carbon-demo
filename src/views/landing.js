@@ -38,7 +38,7 @@ export function renderLanding() {
         </div>
         <div class="data-stack">
           ${demoData.scenario.files.map((file) => `
-            <div class="file-row"><span class="file-type">${file.name.split('.').pop()}</span><span>${file.name}</span><strong>已解析</strong></div>
+            <div class="file-row"><span class="file-type">${file.type || file.name.split('.').pop()}</span><span>${file.name}</span><strong>${file.status === 'synced' ? '已同步' : '已解析'}</strong></div>
           `).join('')}
         </div>
         <div class="signal-card">

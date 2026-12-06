@@ -10,9 +10,10 @@ export const demoData = Object.freeze({
     material: '高镍正极材料',
     reportPeriod: '2026 年 1—9 月',
     files: [
-      { id: 'pcf', name: '产品碳足迹报告.pdf', pages: 42, status: 'parsed' },
-      { id: 'energy', name: '月度能源数据.xlsx', rows: 186, status: 'parsed' },
-      { id: 'certificate', name: '绿电凭证.pdf', pages: 8, status: 'parsed' },
+      { id: 'pcf', type: 'PDF', name: '产品碳足迹报告.pdf', pages: 42, status: 'parsed' },
+      { id: 'energy', type: 'XLSX', name: '月度能源数据.xlsx', rows: 186, status: 'parsed' },
+      { id: 'certificate', type: 'PDF', name: '绿电凭证.pdf', pages: 8, status: 'parsed' },
+      { id: 'api-source', type: 'API', name: 'SRM / ERP / MES 数据接口', records: 1240, status: 'synced' },
     ],
   },
   suppliers: [

@@ -6,7 +6,7 @@ export function getNextActionGuide(step, state) {
   if (step === 1) {
     return state.completedSteps.includes(1)
       ? guide('ready', '材料接入已完成', '点击页面底部“下一步”，进入 AI 解析与证据定位。', '系统将展示字段如何回到原始材料。', 'tour-next')
-      : guide('active', '下一步：确认材料', '查看三类供应商材料和预检结果后，点击“确认材料并解锁下一步”。', '材料确认后才能继续核验，原始数据仍不会直接进入采购。', 'complete-step');
+      : guide('active', '下一步：确认数据来源', '查看报告、Excel 台账、凭证和 API 系统数据及预检结果后，点击“确认材料并解锁下一步”。', '材料确认后才能继续核验，原始数据仍不会直接进入采购。', 'complete-step');
   }
 
   if (step === 2) {

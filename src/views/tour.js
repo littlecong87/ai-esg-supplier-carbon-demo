@@ -6,8 +6,8 @@ import { getNextActionGuide } from '../domain/next-action-guide.js';
 
 const guideCopy = [
   {
-    problem: '供应商提交 PDF、Excel 和凭证，但原始材料尚未核验。',
-    action: '统一接入材料并识别供应商、工厂、物料与报告期。',
+    problem: '供应商数据来自 PDF、Excel 和业务系统接口，格式与口径不一，原始数据尚未核验。',
+    action: '统一接入文件与 SRM、ERP、MES、EMS 系统数据，识别供应商、工厂、物料与报告期。',
     boundary: '原始数据保持“待核验”，不能直接进入采购或披露。',
     result: '把分散材料组织成可继续校验的一组数据对象。',
   },
@@ -83,7 +83,7 @@ function stepOne(state, readOnly, _uiState, guide) {
     <div class="workspace-card">
       <div class="workspace-head"><div><p class="eyebrow">SUPPLIER INTAKE</p><h3>华辰新材 · 高镍正极材料</h3></div><span class="completeness">材料完整度 <strong>82%</strong></span></div>
       <div class="intake-grid">
-        ${demoData.scenario.files.map((file) => `<article><span>${file.name.split('.').pop().toUpperCase()}</span><strong>${file.name}</strong><small>${file.pages ? `${file.pages} 页` : `${file.rows} 行`} · 已解析</small></article>`).join('')}
+        ${demoData.scenario.files.map((file) => `<article><span>${file.type || file.name.split('.').pop().toUpperCase()}</span><strong>${file.name}</strong><small>${file.pages ? `${file.pages} 页` : file.rows ? `${file.rows} 行` : `${file.records} 条记录`} · ${file.status === 'synced' ? '模拟同步' : '已解析'}</small></article>`).join('')}
       </div>
       <div class="risk-summary"><strong>系统预检：发现 3 项需进一步核验的风险</strong><span>原始数据仍为待核验状态</span></div>
       ${readOnly ? '' : `<button class="button button-primary" data-action="complete-step" data-step="1"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '材料已确认' : '确认材料并解锁下一步'}</button>`}
