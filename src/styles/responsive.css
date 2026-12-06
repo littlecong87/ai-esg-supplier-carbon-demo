@@ -33,3 +33,11 @@
   .snapshot-banner { font-size: .8rem; }
 }
 
+@media (max-width: 720px) {
+  .ai-precheck-results, .architecture-boundaries { grid-template-columns: 1fr; }
+  .formal-calculation-card dl { grid-template-columns: 1fr; }
+  .architecture-map { padding: 15px; }
+  .architecture-map-heading { align-items: flex-start; flex-direction: column; }
+  .architecture-flow li { grid-template-columns: 1fr; gap: 4px; }
+}
+

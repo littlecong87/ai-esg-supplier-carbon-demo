@@ -42,11 +42,11 @@ export const demoData = Object.freeze({
     { id: 'api', name: '系统 API', suppliers: 6, detail: 'SRM / ERP / MES，1,240 条模拟记录', status: '模拟同步' },
   ],
   sourceRecords: [
-    { id: 'pcf', type: 'PDF', name: '产品碳足迹报告.pdf', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '42 页', parsed: '28 / 30 字段', status: '待专家确认', evidenceId: 'transport', updated: '12 月 4 日 14:32' },
+    { id: 'pcf', type: 'PDF', name: '产品碳足迹报告.pdf', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '42 页', parsed: '28 / 30 字段', status: 'AI 风险提示待处理', evidenceId: 'transport', updated: '12 月 4 日 14:32' },
     { id: 'energy', type: 'XLSX', name: '月度能源数据.xlsx', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '186 行', parsed: '186 / 186 行', status: '解析完成', evidenceId: 'energy', updated: '12 月 4 日 14:35' },
     { id: 'certificate', type: 'PDF', name: '绿电凭证.pdf', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—08', volume: '8 页', parsed: '7 / 8 字段', status: '期间待复核', evidenceId: 'certificate', updated: '12 月 4 日 14:37' },
     { id: 'api-source', type: 'API', name: 'SRM / ERP / MES 数据接口', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '1,240 条', parsed: '字段映射完成', status: '模拟同步', evidenceId: 'api', updated: '12 月 5 日 09:10' },
-    { id: 'factor-api', type: 'API', name: '排放因子主数据接口', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '3 个版本', parsed: '区域 / 生效日已同步', status: '适用性待专家确认', evidenceId: 'factor-api', updated: '12 月 5 日 09:11' },
+    { id: 'factor-api', type: 'API', name: '排放因子主数据接口', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '3 个版本', parsed: '区域 / 生效日已同步', status: '适用性待人工复查', evidenceId: 'factor-api', updated: '12 月 5 日 09:11' },
   ],
   anomalies: [
     {
@@ -145,7 +145,7 @@ export const demoData = Object.freeze({
     { label: '整改按期关闭率', value: '86%', type: '演示模拟值' },
   ],
   procurementBenchmarks: [
-    { id: 'supplier-huachen', name: '华辰新材', material: '高镍正极材料', carbonIntensity: '11.8', dataQuality: '82%', quality: 'A', delivery: '92%', carbonStatus: '待专家放行', trusted: false },
+    { id: 'supplier-huachen', name: '华辰新材', material: '高镍正极材料', carbonIntensity: '11.8', dataQuality: '82%', quality: 'A', delivery: '92%', carbonStatus: '待人工审核放行', trusted: false },
     { id: 'supplier-lvxin', name: '绿芯材料', material: '磷酸铁锂', carbonIntensity: '10.9', dataQuality: '96%', quality: 'A', delivery: '95%', carbonStatus: '可信指标已放行', trusted: true },
     { id: 'supplier-anheng', name: '安恒能源', material: '电解液', carbonIntensity: '—', dataQuality: '91%', quality: 'A−', delivery: '89%', carbonStatus: '待补件', trusted: false },
     { id: 'supplier-jingyuan', name: '净源材料', material: '隔膜', carbonIntensity: '—', dataQuality: '88%', quality: 'B+', delivery: '94%', carbonStatus: '待复核', trusted: false },

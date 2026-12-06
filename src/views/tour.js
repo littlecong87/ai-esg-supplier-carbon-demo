@@ -44,31 +44,39 @@ function stepTwo(state, readOnly, uiState = {}, guide) {
 }
 
 function stepThree(state, readOnly, _uiState, guide) {
-  const allConfirmed = state.anomalies.every((item) => item.status !== 'unresolved');
+  const inScope = (item) => ['included', 'confirmed', 'closed'].includes(item.status);
+  const allIncluded = state.anomalies.every(inScope);
   const requested = state.supplement.status !== 'not-requested';
-  const confirmedCount = state.anomalies.filter((item) => item.status !== 'unresolved').length;
+  const includedCount = state.anomalies.filter(inScope).length;
+  const canEdit = !requested;
   return `
-    <div class="anomaly-grid">${state.anomalies.map((item) => renderAnomalyCard(item, { interactive: !readOnly, focused: guide?.target === 'confirm-anomaly' })).join('')}</div>
-    <div class="action-bar"><div><strong>${confirmedCount} / 3 项已确认</strong><span>${allConfirmed ? '问题均已确认，可发起供应商补件任务。' : `先阅读每项处理建议并确认问题成立；还剩 ${state.anomalies.length - confirmedCount} 项。`}</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="request-supplement"${focusAttr(guide, 'request-supplement')} ${allConfirmed && !requested ? '' : 'disabled'}>${requested ? '补件任务已生成' : '发起供应商补件任务'}</button>`}</div>
+    <div class="anomaly-grid">${state.anomalies.map((item) => renderAnomalyCard(item, { interactive: !readOnly, canEdit, focused: guide?.target === 'add-anomaly-supplement' })).join('')}</div>
+    <div class="action-bar"><div><strong>${includedCount} / ${state.anomalies.length} 项已加入补件清单</strong><span>${allIncluded ? '补件范围已整理，可生成带责任人、期限和逐项关闭条件的供应商任务。' : `逐项查看 AI 风险提示和依据；还剩 ${state.anomalies.length - includedCount} 项待处理。`}</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="request-supplement"${focusAttr(guide, 'request-supplement')} ${allIncluded && !requested ? '' : 'disabled'}>${requested ? '补件任务已生成' : '生成供应商补件任务'}</button>`}</div>
   `;
 }
 
 function stepFour(state, readOnly, _uiState, guide) {
   const submitted = ['submitted', 'verified'].includes(state.supplement.status);
-  const allVerified = state.supplement.closureConditions.length === 3 && state.supplement.closureConditions.every((item) => item.status === 'verified');
+  const conditions = state.supplement.closureConditions;
+  const allVerified = conditions.length > 0 && conditions.every((item) => item.status === 'verified');
+  const precheck = state.supplement.aiPrecheck || { status: 'not-run', results: [] };
+  const calculation = state.supplement.calculation || { status: 'not-run', results: null };
+  const results = calculation.results;
   return `
     <div class="review-layout">
       <section class="task-card">
         <div class="panel-heading"><div><span class="status status-warning">供应商补件任务</span><h3>关闭 3 项数据异常</h3></div><span>截止 ${state.supplement.deadline || '2026-12-12'}</span></div>
-        <div class="task-meta"><span>责任人</span><strong>${state.supplement.owner || '华辰新材 · 王晨'}</strong><span>任务状态</span><strong>${state.metricsReleased ? '已放行' : submitted ? '待专家复验' : '等待供应商补件'}</strong></div>
-        ${!readOnly && !submitted ? `<button class="button button-secondary" data-action="complete-supplement"${focusAttr(guide, 'complete-supplement')}>模拟供应商完成补件</button>` : ''}
+        <div class="task-meta"><span>责任人</span><strong>${state.supplement.owner || '华辰新材 · 王晨'}</strong><span>任务状态</span><strong>${state.metricsReleased ? '可信指标已放行' : submitted ? precheck.status === 'completed' ? allVerified ? calculation.status === 'completed' ? '待人工审核核算结果' : '待执行正式核算' : 'AI 预核验完成 · 待人工复查' : '等待 AI 预核验' : '等待供应商补件'}</strong></div>
+        ${!readOnly && !submitted ? `<button class="button button-secondary" data-action="complete-supplement"${focusAttr(guide, 'complete-supplement')}>模拟供应商提交补件并触发 AI 自动核验</button>` : ''}
       </section>
+      ${precheck.status === 'completed' ? `<section class="ai-precheck-card"><div class="ai-precheck-heading"><div><span>AI AUTO CHECK · 演示模拟</span><h3>AI 自动核验结果</h3></div><span class="status status-success">${precheck.results.length} 项已完成</span></div><p>AI 检查材料完整性、字段关联和报告期间，并定位潜在问题；涉及边界、版本适用性和抵扣判断仍由人工复查。</p><div class="ai-precheck-results">${precheck.results.map((item) => `<article><span class="status status-success">${item.status}</span><strong>${escapeHtml(item.summary)}</strong><small>${escapeHtml(item.boundary)}</small></article>`).join('')}</div><small class="ai-precheck-timestamp">完成时间：${precheck.checkedAt} · 系统不会凭 AI 预核验自动关闭异常</small></section>` : ''}
       <section class="closure-list">
-        ${(state.supplement.closureConditions.length ? state.supplement.closureConditions : demoData.anomalies.map((item) => ({ id: item.id, title: item.resolution, status: 'pending' }))).map((item) => `
-          <article class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '已通过' : item.status === 'submitted' ? '待复验' : '待补件'}</span><strong>${escapeHtml(item.title)}</strong>${renderSupplementFields(item.supplementFields || [])}</div>${!readOnly && item.status === 'submitted' ? `<button class="button button-secondary" data-action="verify-supplement" data-id="${item.id}"${focusAttr(guide, 'verify-supplement')}>专家确认</button>` : ''}</article>
+        ${(conditions.length ? conditions : demoData.anomalies.map((item) => ({ id: item.id, title: item.resolution, status: 'pending' }))).map((item) => `
+          <article class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '人工复查通过' : item.status === 'submitted' ? 'AI 自动核验完成 · 待人工复查' : '待补件'}</span><strong>${escapeHtml(item.title)}</strong>${renderSupplementFields(item.supplementFields || [])}</div>${!readOnly && item.status === 'submitted' && precheck.status === 'completed' ? `<button class="button button-secondary" data-action="verify-supplement" data-id="${item.id}"${focusAttr(guide, 'verify-supplement')}>人工复查通过</button>` : ''}</article>
         `).join('')}
       </section>
-      <div class="action-bar"><div><strong>${state.metricsReleased ? '可信指标已放行' : '全部复验通过后才能放行指标'}</strong><span>AI 无权绕过专家审批</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="release-metrics"${focusAttr(guide, 'release-metrics')} ${allVerified && !state.metricsReleased ? '' : 'disabled'}>${state.metricsReleased ? '指标已放行' : '放行可信指标'}</button>`}</div>
+      ${results ? `<section class="formal-calculation-card"><div class="ai-precheck-heading"><div><span>FORMAL ACCOUNTING · ${results.runId || calculation.runId}</span><h3>正式核算结果（演示模拟）</h3></div><span class="status status-warning">${state.metricsReleased ? '已审核放行' : '待人工审核'}</span></div><div class="calculation-metric"><span>单位产品碳强度</span><strong>${results.carbonIntensity} <small>${results.carbonUnit}</small></strong></div><dl><div><dt>计算公式</dt><dd>${results.formula}</dd></div><div><dt>核算边界</dt><dd>${results.boundary}</dd></div><div><dt>因子版本</dt><dd>${results.factorVersion}</dd></div><div><dt>数据来源</dt><dd>${results.sources}</dd></div><div><dt>计算时间</dt><dd>${results.calculatedAt}</dd></div></dl></section>` : ''}
+      <div class="action-bar"><div><strong>${state.metricsReleased ? '可信指标已放行' : !allVerified ? '人工复查全部通过后，才能执行正式核算' : calculation.status !== 'completed' ? '关闭条件已通过，待正式核算' : '正式核算完成，待人工审核放行'}</strong><span>AI 预核验不等于人工复查；正式核算完成后仍需人工审核</span></div>${readOnly ? '' : !allVerified ? '' : calculation.status !== 'completed' ? `<button class="button button-secondary" data-action="run-formal-calculation"${focusAttr(guide, 'run-formal-calculation')}>执行正式核算</button>` : `<button class="button button-primary" data-action="release-metrics"${focusAttr(guide, 'release-metrics')} ${state.metricsReleased ? 'disabled' : ''}>${state.metricsReleased ? '可信指标已放行' : '审核结果并放行'}</button>`}</div>
     </div>
   `;
 }
@@ -78,10 +86,10 @@ function stepFive(state, readOnly, _uiState, guide) {
   return `
     <div class="procurement-layout">
       <section class="supplier-scorecard">
-        <div class="workspace-head"><div><p class="eyebrow">VERIFIED SUPPLIER METRICS</p><h3>华辰新材 · 采购评审参考</h3></div><span class="status status-success">专家已放行</span></div>
-        <div class="metric-grid"><article><span>单位产品碳强度</span><strong>${metrics.carbonIntensity}</strong><small>${metrics.carbonUnit}</small></article><article><span>关键字段完整率</span><strong>${metrics.completeness}%</strong><small>已核验</small></article><article><span>证据可追溯率</span><strong>${metrics.traceability}%</strong><small>可回到原始材料</small></article></div>
+        <div class="workspace-head"><div><p class="eyebrow">VERIFIED SUPPLIER METRICS</p><h3>华辰新材 · 采购评审参考</h3></div><span class="status status-success">人工审核已放行</span></div>
+        <div class="metric-grid"><article><span>单位产品碳强度</span><strong>${metrics.carbonIntensity}</strong><small>${metrics.carbonUnit}</small></article><article><span>关键字段完整率</span><strong>${metrics.completeness}%</strong><small>演示模拟指标</small></article><article><span>证据可追溯率</span><strong>${metrics.traceability}%</strong><small>演示模拟指标 · 可回到原始材料</small></article></div>
         ${renderIndicatorGovernance({ readOnly, released: true })}
-        <div class="boundary-box"><strong>AI 与采购决策边界</strong><p>AI 不替代正式碳核算或专家审批；系统提供碳绩效和数据质量依据，采购权重、商业条款和最终供应商选择仍由采购负责人决定。</p></div>
+        <div class="boundary-box"><strong>AI 与采购决策边界</strong><p>AI 不替代正式碳核算或人工审核；系统提供碳绩效和数据质量依据，采购权重、商业条款和最终供应商选择仍由采购负责人决定。</p></div>
       </section>
       <section class="citation-card ${state.procurementCitation.accepted ? 'accepted' : ''}">
         <span>评审采纳记录</span><h3>${state.procurementCitation.accepted ? '本次评审已引用可信指标' : '尚未形成业务采纳证据'}</h3><p>${state.procurementCitation.accepted ? `${state.procurementCitation.reviewer} · ${state.procurementCitation.citedAt}` : '点击引用后，系统记录使用场景、引用人和时间。'}</p>
@@ -95,10 +103,10 @@ function stepSix() {
   const metrics = demoData.verifiedMetrics;
   return `
     <div class="value-summary">
-      <div class="summary-hero"><span class="status status-success">业务闭环完成</span><h3>AI + ESG 的价值，被业务行为验证</h3><p>本次体验不是以“AI 生成了多少内容”为终点，而是追踪可信数据是否被采纳、问题是否关闭、工时是否下降。</p></div>
+      <div class="summary-hero"><span class="status status-success">业务闭环演示完成</span><h3>AI + ESG 的价值，被业务行为验证</h3><p>本次体验追踪可信数据是否被采纳、补件任务是否关闭、核验工时是否下降；效率与绩效数值均为演示模拟，需要在真实试点中用基线复测。</p></div>
       <div class="summary-grid">
         <article><span>核验效率</span><strong>-54%</strong><p>单份材料人工核验工时</p></article>
-        <article><span>可信覆盖</span><strong>98%</strong><p>关键字段完成专家核验</p></article>
+        <article><span>可信覆盖</span><strong>98%</strong><p>关键字段完成复查与审核放行 · 演示模拟</p></article>
         <article><span>业务采纳</span><strong>已引用</strong><p>采购评审留下采纳记录</p></article>
         <article><span>整改闭环</span><strong>3 / 3</strong><p>异常完成补件与复验</p></article>
       </div>

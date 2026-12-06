@@ -1,6 +1,6 @@
 import { canAdvance } from '../domain/demo-state.js';
 
-const stepNames = ['材料接入', 'AI 解析', '规则校验', '专家复核', '采购评审', '价值追踪'];
+const stepNames = ['材料接入', 'AI 解析', '风险处理', '人工复查', '采购评审', '价值追踪'];
 
 export function renderTourControls(step, state, { readOnly = false, guide = null } = {}) {
   const advance = canAdvance({ ...state, currentStep: step });

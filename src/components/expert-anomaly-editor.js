@@ -43,7 +43,7 @@ export function renderExpertAnomalyEditor(anomaly, { editable = false } = {}) {
           <div class="expert-fields-editor-heading"><div><strong>补充字段信息</strong><small>字段会随补件任务下发，便于供应商逐项补充</small></div><button type="button" class="text-button" data-action="add-anomaly-field">＋添加字段</button></div>
           <div class="expert-field-rows">${fields.map(renderFieldRow).join('')}</div>
         </div>
-        <div class="expert-edit-actions"><small data-editor-status>填写完成后保存，再确认问题成立。</small><button type="button" class="button button-secondary" data-action="save-anomaly-details">保存专家信息</button></div>
+        <div class="expert-edit-actions"><small data-editor-status>填写完成后保存；保存内容会用于补件要求和关闭条件。</small><button type="button" class="button button-secondary" data-action="save-anomaly-details">保存处理信息</button></div>
       </div>
     </details>` : ''}
   `;

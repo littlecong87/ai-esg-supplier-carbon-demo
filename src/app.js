@@ -27,6 +27,8 @@ function isValidStoredState(value) {
     && Array.isArray(value.completedSteps)
     && Array.isArray(value.anomalies)
     && value.supplement
+    && value.supplement.aiPrecheck
+    && value.supplement.calculation
     && value.procurementCitation;
 }
 
@@ -172,7 +174,7 @@ function renderCurrentRoute() {
   renderApp(root, route, state);
 }
 
-function markExpertEditorDirty(editor, message = '有未保存修改，请保存后再确认问题。') {
+function markExpertEditorDirty(editor, message = '有未保存修改，请保存后再加入补件清单。') {
   if (!editor) return;
   editor.dataset.dirty = 'true';
   const status = editor.querySelector('[data-editor-status]');
@@ -229,14 +231,23 @@ document.addEventListener('click', (event) => {
     });
     return;
   }
-  if (action === 'confirm-anomaly') {
+  if (action === 'edit-anomaly-details') {
+    const card = event.target.closest('.anomaly-card, .expert-issue-card');
+    const editor = card?.querySelector('.expert-edit-panel');
+    if (editor) {
+      editor.open = true;
+      editor.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    return;
+  }
+  if (action === 'add-anomaly-supplement') {
     const card = event.target.closest('.anomaly-card, .expert-issue-card');
     const dirtyEditor = card?.querySelector('[data-anomaly-editor][data-dirty="true"]');
     if (dirtyEditor) {
       const details = dirtyEditor.closest('details');
       if (details) details.open = true;
       const status = dirtyEditor.querySelector('[data-editor-status]');
-      if (status) status.textContent = '请先保存编辑内容，再确认问题成立。';
+      if (status) status.textContent = '请先保存处理信息，再加入补件清单。';
       dirtyEditor.querySelector('[data-expert-resolution]')?.focus();
       return;
     }
@@ -338,10 +349,11 @@ document.addEventListener('click', (event) => {
     renderCurrentRoute();
   }
   if (action === 'complete-step') applyAction({ type: 'COMPLETE_STEP_ACTION', step: Number(event.target.closest('[data-step]').dataset.step) });
-  if (action === 'confirm-anomaly') applyAction({ type: 'CONFIRM_ANOMALY', id: event.target.closest('[data-id]').dataset.id });
+  if (action === 'add-anomaly-supplement') applyAction({ type: 'ADD_TO_SUPPLEMENT', id: event.target.closest('[data-id]').dataset.id });
   if (action === 'request-supplement') applyAction({ type: 'REQUEST_SUPPLEMENT' });
   if (action === 'complete-supplement') applyAction({ type: 'COMPLETE_SUPPLEMENT' });
   if (action === 'verify-supplement') applyAction({ type: 'VERIFY_SUPPLEMENT', id: event.target.closest('[data-id]').dataset.id });
+  if (action === 'run-formal-calculation') applyAction({ type: 'RUN_FORMAL_CALCULATION' });
   if (action === 'release-metrics') applyAction({ type: 'RELEASE_METRICS' });
   if (action === 'cite-in-review') applyAction({ type: 'CITE_IN_REVIEW' });
   if (action === 'tour-next') {
