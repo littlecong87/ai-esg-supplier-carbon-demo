@@ -12,13 +12,13 @@ export function getNextActionGuide(step, state) {
   if (step === 2) {
     return state.completedSteps.includes(2)
       ? guide('ready', 'AI 证据定位已查看', '点击页面底部“下一步”，进入规则校验。', '系统将把疑点转换成需要人工确认的数据异常。', 'tour-next')
-      : guide('active', '下一步：查看 AI 证据定位', '切换左侧疑点查看原文位置，确认理解后点击“确认已查看 AI 证据定位”。', '这一步只确认 AI 找到了什么，不代表异常已经成立。', 'complete-step');
+      : guide('active', '下一步：查看 AI 证据定位', '切换右侧字段列表查看对应原文位置，确认理解后点击“确认已查看 AI 证据定位”。', '这一步只确认 AI 找到了什么，不代表异常已经成立。', 'complete-step');
   }
 
   if (step === 3) {
     const unresolved = state.anomalies.filter((item) => item.status === 'unresolved').length;
     if (unresolved > 0) {
-      return guide('active', '下一步：逐项确认异常', `依次查看异常依据并点击“确认异常”，剩余 ${unresolved} 项。`, '全部确认后，系统才允许生成供应商补件任务。', 'confirm-anomaly');
+      return guide('active', '下一步：逐项确认异常', `依次查看异常依据并点击“确认问题”，剩余 ${unresolved} 项。`, '全部确认后，系统才允许生成供应商补件任务。', 'confirm-anomaly');
     }
     if (state.supplement.status === 'not-requested') {
       return guide('active', '三项异常已确认', '点击“生成补件任务”，把问题转成有责任人和关闭条件的任务。', '补件任务生成后，异常处理才能进入专家复核环节。', 'request-supplement');

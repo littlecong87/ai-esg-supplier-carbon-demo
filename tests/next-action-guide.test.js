@@ -30,7 +30,9 @@ test('steps one and two point to their required action, then to next step', () =
   assert.equal(getNextActionGuide(1, state).target, 'tour-next');
 
   state = transitionDemo(state, { type: 'NEXT_STEP' });
-  assert.equal(getNextActionGuide(2, state).target, 'complete-step');
+  const stepTwoGuide = getNextActionGuide(2, state);
+  assert.equal(stepTwoGuide.target, 'complete-step');
+  assert.match(stepTwoGuide.instruction, /右侧字段列表/);
   state = transitionDemo(state, { type: 'COMPLETE_STEP_ACTION', step: 2 });
   assert.equal(getNextActionGuide(2, state).target, 'tour-next');
 });
@@ -39,6 +41,7 @@ test('step three reports remaining anomalies before generating supplement task',
   let state = completeStepsOneAndTwo();
   let guide = getNextActionGuide(3, state);
   assert.equal(guide.target, 'confirm-anomaly');
+  assert.match(guide.instruction, /“确认问题”/);
   assert.match(guide.instruction, /剩余 3 项/);
 
   state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: state.anomalies[0].id });
