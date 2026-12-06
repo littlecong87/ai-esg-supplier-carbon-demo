@@ -2,6 +2,7 @@ import { demoData } from '../data/demo-data.js';
 import { renderAnomalyCard } from '../components/anomaly-card.js';
 import { renderEvidencePanel } from '../components/evidence-panel.js';
 import { renderTourControls } from '../components/tour-controls.js';
+import { getNextActionGuide } from '../domain/next-action-guide.js';
 
 const guideCopy = [
   {
@@ -58,7 +59,25 @@ function renderGuide(step) {
   `;
 }
 
-function stepOne(state, readOnly) {
+function focusAttr(guide, target) {
+  return guide?.target === target ? ' data-guide-focus="true"' : '';
+}
+
+function renderNextActionGuide(guide) {
+  return `
+    <section class="next-action-guide ${guide.status}" aria-live="polite">
+      <div class="next-action-marker" aria-hidden="true">→</div>
+      <div>
+        <span>下一步操作提示</span>
+        <h3>${guide.title}</h3>
+        <p>${guide.instruction}</p>
+        <small><strong>完成后：</strong>${guide.outcome}</small>
+      </div>
+    </section>
+  `;
+}
+
+function stepOne(state, readOnly, _uiState, guide) {
   const complete = state.completedSteps.includes(1);
   return `
     <div class="workspace-card">
@@ -67,26 +86,26 @@ function stepOne(state, readOnly) {
         ${demoData.scenario.files.map((file) => `<article><span>${file.name.split('.').pop().toUpperCase()}</span><strong>${file.name}</strong><small>${file.pages ? `${file.pages} 页` : `${file.rows} 行`} · 已解析</small></article>`).join('')}
       </div>
       <div class="risk-summary"><strong>系统预检：发现 3 项需进一步核验的风险</strong><span>原始数据仍为待核验状态</span></div>
-      ${readOnly ? '' : `<button class="button button-primary" data-action="complete-step" data-step="1" ${complete ? 'disabled' : ''}>${complete ? '材料已确认' : '确认材料并解锁下一步'}</button>`}
+      ${readOnly ? '' : `<button class="button button-primary" data-action="complete-step" data-step="1"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '材料已确认' : '确认材料并解锁下一步'}</button>`}
     </div>
   `;
 }
 
-function stepTwo(state, readOnly, uiState = {}) {
+function stepTwo(state, readOnly, uiState = {}, guide) {
   const complete = state.completedSteps.includes(2);
-  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport' })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2" ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
+  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport' })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
 }
 
-function stepThree(state, readOnly) {
+function stepThree(state, readOnly, _uiState, guide) {
   const allConfirmed = state.anomalies.every((item) => item.status !== 'unresolved');
   const requested = state.supplement.status !== 'not-requested';
   return `
-    <div class="anomaly-grid">${state.anomalies.map((item) => renderAnomalyCard(item, { interactive: !readOnly })).join('')}</div>
-    <div class="action-bar"><div><strong>${state.anomalies.filter((item) => item.status !== 'unresolved').length} / 3 项已确认</strong><span>全部确认后生成一张补件任务</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="request-supplement" ${allConfirmed && !requested ? '' : 'disabled'}>${requested ? '补件任务已生成' : '生成补件任务'}</button>`}</div>
+    <div class="anomaly-grid">${state.anomalies.map((item) => renderAnomalyCard(item, { interactive: !readOnly, focused: guide?.target === 'confirm-anomaly' })).join('')}</div>
+    <div class="action-bar"><div><strong>${state.anomalies.filter((item) => item.status !== 'unresolved').length} / 3 项已确认</strong><span>全部确认后生成一张补件任务</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="request-supplement"${focusAttr(guide, 'request-supplement')} ${allConfirmed && !requested ? '' : 'disabled'}>${requested ? '补件任务已生成' : '生成补件任务'}</button>`}</div>
   `;
 }
 
-function stepFour(state, readOnly) {
+function stepFour(state, readOnly, _uiState, guide) {
   const submitted = ['submitted', 'verified'].includes(state.supplement.status);
   const allVerified = state.supplement.closureConditions.length === 3 && state.supplement.closureConditions.every((item) => item.status === 'verified');
   return `
@@ -94,19 +113,19 @@ function stepFour(state, readOnly) {
       <section class="task-card">
         <div class="panel-heading"><div><span class="status status-warning">供应商补件任务</span><h3>关闭 3 项数据异常</h3></div><span>截止 ${state.supplement.deadline || '2026-12-12'}</span></div>
         <div class="task-meta"><span>责任人</span><strong>${state.supplement.owner || '华辰新材 · 王晨'}</strong><span>任务状态</span><strong>${state.metricsReleased ? '已放行' : submitted ? '待专家复验' : '等待供应商补件'}</strong></div>
-        ${!readOnly && !submitted ? '<button class="button button-secondary" data-action="complete-supplement">模拟供应商完成补件</button>' : ''}
+        ${!readOnly && !submitted ? `<button class="button button-secondary" data-action="complete-supplement"${focusAttr(guide, 'complete-supplement')}>模拟供应商完成补件</button>` : ''}
       </section>
       <section class="closure-list">
         ${(state.supplement.closureConditions.length ? state.supplement.closureConditions : demoData.anomalies.map((item) => ({ id: item.id, title: item.resolution, status: 'pending' }))).map((item) => `
-          <article class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '已通过' : item.status === 'submitted' ? '待复验' : '待补件'}</span><strong>${item.title}</strong></div>${!readOnly && item.status === 'submitted' ? `<button class="button button-secondary" data-action="verify-supplement" data-id="${item.id}">专家确认</button>` : ''}</article>
+          <article class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '已通过' : item.status === 'submitted' ? '待复验' : '待补件'}</span><strong>${item.title}</strong></div>${!readOnly && item.status === 'submitted' ? `<button class="button button-secondary" data-action="verify-supplement" data-id="${item.id}"${focusAttr(guide, 'verify-supplement')}>专家确认</button>` : ''}</article>
         `).join('')}
       </section>
-      <div class="action-bar"><div><strong>${state.metricsReleased ? '可信指标已放行' : '全部复验通过后才能放行指标'}</strong><span>AI 无权绕过专家审批</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="release-metrics" ${allVerified && !state.metricsReleased ? '' : 'disabled'}>${state.metricsReleased ? '指标已放行' : '放行可信指标'}</button>`}</div>
+      <div class="action-bar"><div><strong>${state.metricsReleased ? '可信指标已放行' : '全部复验通过后才能放行指标'}</strong><span>AI 无权绕过专家审批</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="release-metrics"${focusAttr(guide, 'release-metrics')} ${allVerified && !state.metricsReleased ? '' : 'disabled'}>${state.metricsReleased ? '指标已放行' : '放行可信指标'}</button>`}</div>
     </div>
   `;
 }
 
-function stepFive(state, readOnly) {
+function stepFive(state, readOnly, _uiState, guide) {
   const metrics = demoData.verifiedMetrics;
   return `
     <div class="procurement-layout">
@@ -117,7 +136,7 @@ function stepFive(state, readOnly) {
       </section>
       <section class="citation-card ${state.procurementCitation.accepted ? 'accepted' : ''}">
         <span>评审采纳记录</span><h3>${state.procurementCitation.accepted ? '本次评审已引用可信指标' : '尚未形成业务采纳证据'}</h3><p>${state.procurementCitation.accepted ? `${state.procurementCitation.reviewer} · ${state.procurementCitation.citedAt}` : '点击引用后，系统记录使用场景、引用人和时间。'}</p>
-        ${readOnly ? '' : `<button class="button button-primary" data-action="cite-in-review" ${state.procurementCitation.accepted ? 'disabled' : ''}>${state.procurementCitation.accepted ? '引用已记录' : '引用本次核验结果'}</button>`}
+        ${readOnly ? '' : `<button class="button button-primary" data-action="cite-in-review"${focusAttr(guide, 'cite-in-review')} ${state.procurementCitation.accepted ? 'disabled' : ''}>${state.procurementCitation.accepted ? '引用已记录' : '引用本次核验结果'}</button>`}
       </section>
     </div>
   `;
@@ -140,12 +159,13 @@ function stepSix() {
 }
 
 export function renderTour(step, state, { readOnly = false, uiState = {} } = {}) {
-  const view = [stepOne, stepTwo, stepThree, stepFour, stepFive, stepSix][step - 1](state, readOnly, uiState);
+  const nextAction = readOnly ? null : getNextActionGuide(step, state);
+  const view = [stepOne, stepTwo, stepThree, stepFour, stepFive, stepSix][step - 1](state, readOnly, uiState, nextAction);
   return `
     <section class="tour-shell ${readOnly ? 'read-only' : ''}">
       ${readOnly ? '<div class="snapshot-banner inline"><strong>只读示例快照</strong><span>页面已补齐前置状态，便于通过直链独立阅读。</span></div>' : ''}
-      <div class="tour-grid">${renderGuide(step)}<div class="tour-workspace">${view}</div></div>
-      ${renderTourControls(step, state, { readOnly })}
+      <div class="tour-grid">${renderGuide(step)}<div class="tour-workspace">${nextAction ? renderNextActionGuide(nextAction) : ''}${view}</div></div>
+      ${renderTourControls(step, state, { readOnly, guide: nextAction })}
     </section>
   `;
 }

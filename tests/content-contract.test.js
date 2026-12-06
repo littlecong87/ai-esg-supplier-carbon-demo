@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-import { createReadOnlySnapshot } from '../src/domain/demo-state.js';
+import { createInitialDemoState, createReadOnlySnapshot, transitionDemo } from '../src/domain/demo-state.js';
 import { renderLanding } from '../src/views/landing.js';
 import { renderTour } from '../src/views/tour.js';
 import { renderProcurement } from '../src/views/procurement.js';
@@ -45,5 +45,24 @@ test('implementation plan is organized by three phases without week numbers', ()
 
   assert.match(copy, /第一阶段.*第二阶段.*第三阶段/s);
   assert.equal(/第.{0,3}周|\d+\s*周/.test(copy), false);
+});
+
+test('guided journey renders a contextual next-action prompt and focused target', () => {
+  let state = createInitialDemoState();
+  let html = renderTour(1, state);
+  assert.match(html, /class="next-action-guide active"/);
+  assert.match(html, /下一步：确认材料/);
+  assert.match(html, /data-guide-focus="true"[^>]*data-action="complete-step"|data-action="complete-step"[^>]*data-guide-focus="true"/);
+
+  state = transitionDemo(state, { type: 'COMPLETE_STEP_ACTION', step: 1 });
+  html = renderTour(1, state);
+  assert.match(html, /材料接入已完成/);
+  assert.match(html, /data-action="tour-next"[^>]*data-guide-focus="true"|data-guide-focus="true"[^>]*data-action="tour-next"/);
+});
+
+test('read-only snapshots explain the scenario without actionable next-step prompts', () => {
+  const html = renderTour(4, createReadOnlySnapshot(4), { readOnly: true });
+  assert.equal(html.includes('next-action-guide'), false);
+  assert.equal(html.includes('data-guide-focus="true"'), false);
 });
 

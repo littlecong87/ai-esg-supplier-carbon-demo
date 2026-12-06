@@ -1,4 +1,4 @@
-export function renderAnomalyCard(anomaly, { interactive = true } = {}) {
+export function renderAnomalyCard(anomaly, { interactive = true, focused = false } = {}) {
   const confirmed = anomaly.status === 'confirmed' || anomaly.status === 'closed';
   return `
     <article class="anomaly-card ${confirmed ? 'confirmed' : ''}">
@@ -9,7 +9,7 @@ export function renderAnomalyCard(anomaly, { interactive = true } = {}) {
         <div><dt>证据位置</dt><dd>${anomaly.evidence}</dd></div>
         <div><dt>规则依据</dt><dd>${anomaly.rule}</dd></div>
       </dl>
-      ${interactive && !confirmed ? `<button class="button button-secondary" data-action="confirm-anomaly" data-id="${anomaly.id}">确认问题</button>` : ''}
+      ${interactive && !confirmed ? `<button class="button button-secondary" data-action="confirm-anomaly" data-id="${anomaly.id}"${focused ? ' data-guide-focus="true"' : ''}>确认问题</button>` : ''}
     </article>
   `;
 }

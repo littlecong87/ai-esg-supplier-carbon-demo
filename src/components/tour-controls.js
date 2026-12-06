@@ -2,8 +2,10 @@ import { canAdvance } from '../domain/demo-state.js';
 
 const stepNames = ['材料接入', 'AI 解析', '规则校验', '专家复核', '采购评审', '价值追踪'];
 
-export function renderTourControls(step, state, { readOnly = false } = {}) {
+export function renderTourControls(step, state, { readOnly = false, guide = null } = {}) {
   const advance = canAdvance({ ...state, currentStep: step });
+  const nextFocused = guide?.target === 'tour-next' ? ' data-guide-focus="true"' : '';
+  const exploreFocused = guide?.target === 'explore-system' ? ' data-guide-focus="true"' : '';
   return `
     <div class="tour-progress" aria-label="演示进度">
       ${stepNames.map((name, index) => {
@@ -19,7 +21,7 @@ export function renderTourControls(step, state, { readOnly = false } = {}) {
       </div>
       <div>
         ${step > 1 ? '<button class="button button-secondary" data-action="tour-previous">上一步</button>' : ''}
-        ${readOnly ? '<button class="button button-primary" data-action="tour-restart">从头亲自体验</button>' : step < 6 ? `<button class="button button-primary" data-action="tour-next" ${advance ? '' : 'disabled'}>下一步</button>` : '<a class="button button-primary" href="#/system/dashboard">继续自由探索</a>'}
+        ${readOnly ? '<button class="button button-primary" data-action="tour-restart">从头亲自体验</button>' : step < 6 ? `<button class="button button-primary" data-action="tour-next"${nextFocused} ${advance ? '' : 'disabled'}>下一步</button>` : `<a class="button button-primary" href="#/system/dashboard"${exploreFocused}>继续自由探索</a>`}
       </div>
     </div>
   `;
