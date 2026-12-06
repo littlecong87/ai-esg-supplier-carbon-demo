@@ -6,8 +6,7 @@ export function renderAiValidation(state = {}, { readOnly = false, uiState = {} 
   const anomalies = state.anomalies?.length ? state.anomalies : demoData.anomalies.map((item) => ({ ...item, status: 'unresolved' }));
   const openCount = anomalies.filter((item) => !['included', 'closed', 'confirmed'].includes(item.status)).length;
   const includedCount = anomalies.filter((item) => ['included', 'closed', 'confirmed'].includes(item.status)).length;
-  const allIncluded = anomalies.length > 0 && anomalies.every((item) => ['included', 'closed', 'confirmed'].includes(item.status));
-  const stageLabel = state.metricsReleased ? '核算审核与指标放行完成' : state.supplement?.status === 'submitted' ? state.supplement?.closureConditions?.every((item) => item.status === 'verified') ? state.supplement?.calculation?.status === 'completed' ? '正式核算完成 · 待人工放行' : '待执行正式核算' : 'AI 自动核验完成 · 待人工复查' : state.supplement?.status === 'requested' ? '等待供应商补件' : allIncluded ? '补件范围已整理 · 待生成任务' : 'AI 风险提示待处理';
+  const stageLabel = state.metricsReleased ? '核算审核与指标放行完成' : state.supplement?.status === 'submitted' ? state.supplement?.closureConditions?.every((item) => item.status === 'verified') ? state.supplement?.calculation?.status === 'completed' ? '正式核算完成 · 待人工放行' : '待执行正式核算' : 'AI 自动核验完成 · 待人工复查' : state.supplement?.status === 'requested' ? '等待供应商补件' : includedCount ? `已选 ${includedCount} 项补件 · 待生成任务` : 'AI 风险提示待处理';
   return `
     <section class="system-view validation-view">
       <div class="view-heading"><div><p class="eyebrow">AI VALIDATION</p><h1>AI 核验中心</h1><p>跨 PDF、Excel 与系统接口抽取字段，回到原始证据定位，并展示规则命中与人工处理状态。</p></div><div class="view-badges"><span class="status status-success">28 / 30 字段已提取</span><span class="status ${openCount ? 'status-warning' : 'status-success'}">${stageLabel}</span></div></div>

@@ -1,6 +1,6 @@
 import { moduleRegistry, getModule } from '../views/module-registry.js';
 
-export function renderAppShell({ activeModule, content, readOnlySnapshot = false }) {
+export function renderAppShell({ activeModule, content, readOnlySnapshot = false, snapshotStep = null }) {
   return `
     <div class="product-layout">
       <aside class="sidebar">
@@ -25,7 +25,7 @@ export function renderAppShell({ activeModule, content, readOnlySnapshot = false
           <a class="button button-quiet" href="#/">返回作品介绍</a>
         </header>
         ${readOnlySnapshot ? `
-          <div class="snapshot-banner"><strong>示例快照</strong><span>这是可独立阅读的演示状态。若要亲自完成流程，请从头开始体验。</span><button data-action="start-tour">从头开始体验</button></div>
+          <div class="snapshot-banner"><strong>示例快照</strong><span>${snapshotStep ? `当前是第 ${snapshotStep} 步只读示例。进入引导后可保留当前步骤，并按气泡提示继续操作。` : '这是可独立阅读的演示状态。若要亲自完成流程，请从头开始体验。'}</span>${snapshotStep ? '<button data-action="resume-tour-from-snapshot" data-guide-focus="true">从当前步骤继续引导</button>' : '<button data-action="start-tour">从头开始体验</button>'}</div>
         ` : ''}
         <div class="product-content">${content}</div>
       </div>

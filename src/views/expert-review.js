@@ -1,6 +1,7 @@
 import { demoData } from '../data/demo-data.js';
 import { createInitialDemoState } from '../domain/demo-state.js';
 import { escapeHtml, renderExpertAnomalyEditor, renderSupplementFields } from '../components/expert-anomaly-editor.js';
+import { renderNoSupplementDecision } from '../components/no-supplement-decision.js';
 
 const reviewCases = [
   { id: 'supplier-huachen', name: '华辰新材', material: '高镍正极材料', period: '2026.01—09', assigned: '李敏', due: '今天 17:00', risk: '高风险', preview: '3 项规则异常 · 含边界与因子问题' },
@@ -10,11 +11,12 @@ const reviewCases = [
 ];
 
 function renderIssueCard(item, state, readOnly) {
-  const included = ['included', 'confirmed', 'closed'].includes(item.status);
+  const included = ['included', 'confirmed'].includes(item.status);
   const closed = item.status === 'closed';
   const closure = state.supplement?.closureConditions?.find((condition) => condition.id === item.id);
-  const awaitingRecheck = state.supplement?.status === 'submitted' && closure?.status !== 'verified';
-  const resolved = closure?.status === 'verified' || state.metricsReleased;
+  const awaitingRecheck = Boolean(closure && state.supplement?.status === 'submitted' && closure.status !== 'verified');
+  const noSupplementResolved = item.status === 'closed' && !closure;
+  const resolved = closure?.status === 'verified' || state.metricsReleased || noSupplementResolved;
   const hasSupplement = ['submitted', 'verified'].includes(closure?.status);
   const originalEvidenceId = item.id === 'transport-missing' ? 'transport' : item.id === 'factor-expired' ? 'factor' : 'certificate';
   const supplementEvidenceId = item.id === 'transport-missing' ? 'transport-supplement' : item.id === 'factor-expired' ? 'factor-supplement' : 'certificate-supplement';
@@ -24,7 +26,7 @@ function renderIssueCard(item, state, readOnly) {
     : item.id === 'certificate-period' ? '绿电凭证.pdf 第 5 页' : item.id === 'factor-expired' ? '产品碳足迹报告.pdf 第 24 页' : '产品碳足迹报告.pdf 第 18 页';
   return `
     <article class="expert-issue-card ${included ? 'confirmed' : ''} ${resolved || closed ? 'resolved' : ''}">
-      <div class="expert-issue-head"><div><span class="severity ${item.severity === '高风险' ? 'high' : 'medium'}">${item.severity}</span><span class="issue-number">${item.field}</span></div><span class="status ${resolved || closed ? 'status-success' : included ? 'status-warning' : 'status-danger'}">${resolved || closed ? '人工复查完成' : awaitingRecheck ? 'AI 自动核验完成 · 待人工复查' : included ? '已加入补件清单' : 'AI 风险提示 · 待处理'}</span></div>
+      <div class="expert-issue-head"><div><span class="severity ${item.severity === '高风险' ? 'high' : 'medium'}">${item.severity}</span><span class="issue-number">${item.field}</span></div><span class="status ${resolved || closed ? 'status-success' : included ? 'status-warning' : 'status-danger'}">${noSupplementResolved ? '人工处理完成 · 无需供应商补件' : resolved || closed ? '人工复查完成' : awaitingRecheck ? 'AI 自动核验完成 · 待人工复查' : included ? '已加入补件清单' : 'AI 风险提示 · 待处理'}</span></div>
       <h3>${item.title}</h3>
       <div class="expert-issue-details">
         <div><span>AI 发现</span><p>${item.evidence}</p></div>
@@ -35,9 +37,10 @@ function renderIssueCard(item, state, readOnly) {
       ${hasSupplement ? `<div class="supplement-evidence-note"><strong>供应商新提交证据</strong><p>${item.id === 'transport-missing' ? '已补充 1—9 月运输方式、里程和批次活动数据，并关联原报告边界。' : item.id === 'factor-expired' ? '已补交因子来源、适用区域、批准版本和影响字段重算记录。' : '已补交 9 月绿电凭证及对应月度用电抵扣关系。'}</p></div>` : ''}
       <div class="expert-evidence-link"><span>证据来源 · ${sourceName}</span><button class="text-button" data-action="open-evidence" data-evidence="${sourceId}">查看${hasSupplement ? '补件' : '原始'}证据 →</button></div>
       <div class="expert-issue-footer"><small>复核人：${included || resolved ? '碳管理专家 · 李敏' : '待分配'} · ${resolved ? '复查记录已留存' : '处理前须查看原始依据'}</small>
-        ${!readOnly && state.supplement?.status === 'not-requested' ? included ? `<button class="button button-secondary" data-action="edit-anomaly-details" data-id="${item.id}">修改补件信息</button>` : `<button class="button button-secondary" data-action="add-anomaly-supplement" data-id="${item.id}">加入补件清单</button>` : ''}
+        ${!readOnly && state.supplement?.status === 'not-requested' && !closed ? `<label class="supplement-selection ${included ? 'selected' : ''}"><input type="checkbox" data-action="set-anomaly-supplement" data-id="${item.id}" aria-label="${included ? '从补件清单移除：' : '加入补件清单：'}${item.title}" ${included ? 'checked' : ''}><span><strong>${included ? '已加入本次补件' : '加入供应商补件'}</strong><small>${included ? '取消勾选可移除此项' : '勾选后列入供应商补件任务'}</small></span></label><button class="button button-secondary" data-action="edit-anomaly-details" data-id="${item.id}">编辑处理意见与字段</button>` : ''}
         ${!readOnly && awaitingRecheck && state.supplement?.aiPrecheck?.status === 'completed' ? `<button class="button button-secondary" data-action="verify-supplement" data-id="${item.id}">人工复查通过</button>` : ''}
       </div>
+      ${!readOnly && ['requested', 'submitted'].includes(state.supplement?.status) && !closure && !noSupplementResolved ? renderNoSupplementDecision(item) : ''}
     </article>
   `;
 }
@@ -45,15 +48,22 @@ function renderIssueCard(item, state, readOnly) {
 function renderScenarioWork(selected, state, readOnly) {
   const anomalies = state.anomalies?.length ? state.anomalies : demoData.anomalies.map((item) => ({ ...item, status: 'unresolved' }));
   const open = anomalies.filter((item) => !['included', 'confirmed', 'closed'].includes(item.status)).length;
-  const allIncluded = anomalies.every((item) => ['included', 'confirmed', 'closed'].includes(item.status));
   const conditions = state.supplement?.closureConditions || [];
+  const selectedCount = state.supplement?.status === 'not-requested'
+    ? anomalies.filter((item) => ['included', 'confirmed'].includes(item.status)).length
+    : conditions.length;
+  const conditionIds = new Set(conditions.map((item) => item.id));
+  const risksOutsideTask = anomalies.filter((item) => !conditionIds.has(item.id) && item.status !== 'closed');
+  const allRisksHandled = risksOutsideTask.length === 0;
   const allVerified = conditions.length > 0 && conditions.every((item) => item.status === 'verified');
   const calculationDone = state.supplement?.calculation?.status === 'completed';
-  const stage = state.metricsReleased ? 5 : calculationDone ? 5 : state.supplement?.status === 'submitted' ? allVerified ? 5 : 4 : state.supplement?.status === 'requested' ? 3 : allIncluded ? 2 : 1;
+  const stage = state.metricsReleased ? 5 : calculationDone ? 5 : state.supplement?.status === 'submitted' ? allVerified ? 5 : 4 : state.supplement?.status === 'requested' ? 3 : selectedCount > 0 ? 2 : 1;
   const timeline = ['AI 风险提示', '补件范围整理', '供应商补件', 'AI 自动核验与人工复查', '正式核算与指标放行'];
   const history = state.reviewHistory || [];
   const historyTitles = {
     'added-to-supplement': '加入供应商补件清单',
+    'removed-from-supplement': '从供应商补件清单移除',
+    'risk-closed-without-supplement': '记录无需供应商补件的人工处理结论',
     'expert-details-updated': '更新专家意见与补充字段',
     'supplement-requested': '创建供应商补件任务',
     'supplement-submitted': '供应商提交补充材料',
@@ -65,25 +75,26 @@ function renderScenarioWork(selected, state, readOnly) {
   };
   return `
     <div class="review-case">
-      <div class="review-case-head"><div><span>当前复核对象 · ${selected.period}</span><h2>${selected.name} · ${selected.material}</h2></div><span class="status ${state.metricsReleased ? 'status-success' : 'status-warning'}">${state.metricsReleased ? '可信指标已放行' : state.supplement?.status === 'submitted' ? allVerified ? calculationDone ? '正式核算完成 · 待放行' : '人工复查完成 · 待正式核算' : 'AI 自动核验完成 · 待人工复查' : state.supplement?.status === 'requested' ? '等待供应商补件' : allIncluded ? '补件范围已整理 · 待生成任务' : `${open} 项 AI 风险提示待处理`}</span></div>
+      <div class="review-case-head"><div><span>当前复核对象 · ${selected.period}</span><h2>${selected.name} · ${selected.material}</h2></div><span class="status ${state.metricsReleased ? 'status-success' : 'status-warning'}">${state.metricsReleased ? '可信指标已放行' : state.supplement?.status === 'submitted' ? allVerified ? calculationDone ? '正式核算完成 · 待放行' : '人工复查完成 · 待正式核算' : 'AI 自动核验完成 · 待人工复查' : state.supplement?.status === 'requested' ? '等待供应商补件' : selectedCount ? `${selectedCount} 项已选 · 待生成补件任务` : `${open} 项 AI 风险提示待处理`}</span></div>
       <div class="review-context-grid"><div><span>报告批次</span><strong>HC-2026-09-PCF</strong></div><div><span>核算范围</span><strong>苏州基地 · 高镍正极材料</strong></div><div><span>主审专家</span><strong>碳管理专家 · 李敏</strong></div><div><span>处理时限</span><strong>12 月 6 日 17:00</strong></div></div>
       <ol class="review-stage-track">${timeline.map((label, index) => `<li class="${index + 1 < stage ? 'done' : index + 1 === stage ? 'current' : ''}"><span>${index + 1}</span><small>${label}</small></li>`).join('')}</ol>
       <div class="review-decision-boundary"><strong>AI 与人工职责</strong><span>AI 自动解析材料、执行完整性与一致性预核验并给出风险提示；专家复查原始证据、判断口径与适用性、整理补件要求。正式核算后仍需人工审核放行，AI 不作采购结论。</span></div>
       ${state.supplement?.status === 'not-requested' ? `
-        <div class="expert-task-heading"><div><span>AI EXCEPTION TRIAGE</span><h3>AI 风险提示与补件范围整理</h3></div><span class="status status-warning">${anomalies.length - open} / ${anomalies.length} 项已处理</span></div>
+        <div class="expert-task-heading"><div><span>AI EXCEPTION TRIAGE</span><h3>AI 风险提示与补件范围整理</h3></div><span class="status status-warning">已选 ${selectedCount} / ${anomalies.length} 项</span></div>
         <div class="expert-issue-list">${anomalies.map((item) => renderIssueCard(item, state, readOnly)).join('')}</div>
-        <div class="expert-action-bar"><div><strong>${allIncluded ? '补件范围已整理' : `还有 ${open} 项 AI 风险提示待处理`}</strong><small>${allIncluded ? '检查补件要求和补充字段后，生成供应商任务。' : '逐项查看来源与规则，编辑处理信息，再将需要供应商补充的事项加入清单。'}</small></div>${!readOnly ? `<button class="button button-primary" data-action="request-supplement" ${allIncluded ? '' : 'disabled'}>生成供应商补件任务</button>` : ''}</div>
+        <div class="expert-action-bar"><div><strong>${selectedCount ? `已选择 ${selectedCount} 项供应商补件` : '请勾选需要供应商补充的事项'}</strong><small>${selectedCount ? `${anomalies.length - selectedCount} 项未勾选内容不会进入本次任务，仍作为待处理风险保留。可在任务生成前取消勾选或重新加入。` : '勾选后加入本次补件任务；发现选错可取消勾选。'}</small></div>${!readOnly ? `<button class="button button-primary" data-action="request-supplement" ${selectedCount ? '' : 'disabled'}>生成供应商补件任务（${selectedCount} 项）</button>` : ''}</div>
       ` : state.supplement?.status === 'requested' ? `
-        <div class="supplier-response-card"><span class="status status-warning">等待供应商响应</span><h3>补件任务已发送至华辰新材</h3><div class="response-grid"><div><small>责任人</small><strong>${state.supplement.owner || '华辰新材 · 王晨'}</strong></div><div><small>截止时间</small><strong>${state.supplement.deadline || '2026-12-12'}</strong></div><div><small>关闭条件</small><strong>${conditions.length} 项待提交依据</strong></div></div><p>供应商需补充运输活动数据、更新有效排放因子并补交匹配报告期的绿电凭证。提交后系统自动运行完整性、字段关联和报告期检查，再进入人工复查。</p>${!readOnly ? '<button class="button button-secondary" data-action="complete-supplement">模拟供应商提交并触发 AI 自动核验</button>' : ''}</div>
+        <div class="supplier-response-card"><span class="status status-warning">等待供应商响应</span><h3>补件任务已发送至华辰新材</h3><div class="response-grid"><div><small>责任人</small><strong>${state.supplement.owner || '华辰新材 · 王晨'}</strong></div><div><small>截止时间</small><strong>${state.supplement.deadline || '2026-12-12'}</strong></div><div><small>关闭条件</small><strong>${conditions.length} 项待提交依据</strong></div></div><p>本次需补充：${conditions.map((item) => escapeHtml(item.title)).join('；')}。提交后系统自动运行完整性、字段关联和报告期检查，再进入人工复查。</p>${!readOnly ? '<button class="button button-secondary" data-action="complete-supplement">模拟供应商提交并触发 AI 自动核验</button>' : ''}</div>
         <div class="closure-list expert-closure-list">${conditions.map((item) => `<article class="closure-item pending"><div><span>供应商补件要求</span><strong>${escapeHtml(item.title)}</strong>${renderSupplementFields(item.supplementFields || [])}</div><span class="status status-warning">等待提交</span></article>`).join('')}</div>
+        ${risksOutsideTask.length ? `<section class="risk-scope-notice"><div><strong>${risksOutsideTask.length} 项风险未加入本次补件任务</strong><span>需填写人工处理依据并单独留痕，才能确认该项无需供应商补件。</span></div><div class="no-supplement-decision-list">${risksOutsideTask.map((item) => renderNoSupplementDecision(item)).join('')}</div></section>` : ''}
       ` : state.supplement?.status === 'submitted' ? `
         <div class="ai-precheck-card"><div class="ai-precheck-heading"><div><span>AI AUTO CHECK · 演示模拟</span><h3>AI 自动核验结果</h3></div><span class="status status-success">${state.supplement.aiPrecheck?.results?.length || 0} 项已完成</span></div><p>AI 检查材料完整性、字段关联和报告期间。边界、版本适用性与抵扣关系仍由专家对照原始证据复查。</p><div class="ai-precheck-results">${(state.supplement.aiPrecheck?.results || []).map((result) => `<article><span class="status status-success">${result.status}</span><strong>${escapeHtml(result.summary)}</strong><small>${escapeHtml(result.boundary)}</small></article>`).join('')}</div><small class="ai-precheck-timestamp">预核验时间：${state.supplement.aiPrecheck?.checkedAt || '待记录'} · 通过不代表异常已关闭</small></div>
         <div class="expert-task-heading"><div><span>HUMAN RE-CHECK</span><h3>人工复查与关闭判断</h3></div><span class="status status-warning">${conditions.filter((item) => item.status === 'verified').length} / ${conditions.length} 项通过</span></div>
         <div class="expert-issue-list">${anomalies.map((item) => renderIssueCard(item, state, readOnly)).join('')}</div>
         ${state.supplement.calculation?.results ? `<section class="formal-calculation-card"><div class="ai-precheck-heading"><div><span>FORMAL ACCOUNTING · ${state.supplement.calculation.runId}</span><h3>正式核算结果（演示模拟）</h3></div><span class="status status-warning">${state.metricsReleased ? '已审核放行' : '待人工审核'}</span></div><div class="calculation-metric"><span>单位产品碳强度</span><strong>${state.supplement.calculation.results.carbonIntensity} <small>${state.supplement.calculation.results.carbonUnit}</small></strong></div><dl><div><dt>计算公式</dt><dd>${escapeHtml(state.supplement.calculation.results.formula)}</dd></div><div><dt>核算边界</dt><dd>${escapeHtml(state.supplement.calculation.results.boundary)}</dd></div><div><dt>因子版本</dt><dd>${escapeHtml(state.supplement.calculation.results.factorVersion)}</dd></div><div><dt>数据来源</dt><dd>${escapeHtml(state.supplement.calculation.results.sources)}</dd></div><div><dt>计算时间</dt><dd>${state.supplement.calculation.results.calculatedAt}</dd></div></dl></section>` : ''}
-        <div class="expert-action-bar"><div><strong>${allVerified ? state.supplement.calculation?.status === 'completed' ? '正式核算完成，待人工审核放行' : '人工复查已完成，待执行正式核算' : '按关闭条件逐项复查供应商新材料'}</strong><small>核算结果必须保留公式、边界、因子版本和来源，审核放行后才可进入采购评审。</small></div>${!readOnly && allVerified ? state.supplement.calculation?.status === 'completed' ? `<button class="button button-primary" data-action="release-metrics" ${state.metricsReleased ? 'disabled' : ''}>${state.metricsReleased ? '可信指标已放行' : '审核结果并放行'}</button>` : '<button class="button button-secondary" data-action="run-formal-calculation">执行正式核算</button>' : ''}</div>
+        <div class="expert-action-bar"><div><strong>${!allRisksHandled ? `还有 ${risksOutsideTask.length} 项未纳入任务的风险待处理` : allVerified ? state.supplement.calculation?.status === 'completed' ? '正式核算完成，待人工审核放行' : '人工复查已完成，待执行正式核算' : '按关闭条件逐项复查供应商新材料'}</strong><small>${!allRisksHandled ? '填写人工处理依据并记录无需供应商补件后，再执行正式核算。' : '核算结果必须保留公式、边界、因子版本和来源，审核放行后才可进入采购评审。'}</small></div>${!readOnly && allVerified && allRisksHandled ? state.supplement.calculation?.status === 'completed' ? `<button class="button button-primary" data-action="release-metrics" ${state.metricsReleased ? 'disabled' : ''}>${state.metricsReleased ? '可信指标已放行' : '审核结果并放行'}</button>` : '<button class="button button-secondary" data-action="run-formal-calculation">执行正式核算</button>' : ''}</div>
       ` : `
-        <div class="release-confirmation"><span class="status status-success">人工复查与正式核算完成</span><h3>可信指标已审核放行至采购评审</h3><p>3 项补件已完成 AI 自动核验、人工复查和正式核算；处理结论、证据位置、核算版本与责任人均有记录。</p><a class="button button-primary" href="#/system/procurement">查看采购评审引用 →</a></div>
+        <div class="release-confirmation"><span class="status status-success">人工复查与正式核算完成</span><h3>可信指标已审核放行至采购评审</h3><p>${conditions.length} 项补件已完成 AI 自动核验、人工复查和正式核算；处理结论、证据位置、核算版本与责任人均有记录。</p><a class="button button-primary" href="#/system/procurement">查看采购评审引用 →</a></div>
       `}
       <div class="review-history-panel"><div class="card-title"><div><span>AUDIT TRAIL</span><h3>复核留痕</h3></div><span>${history.length} 条操作记录</span></div>${history.length ? `<ol>${history.map((item, index) => `<li><span class="audit-index">${String(index + 1).padStart(2, '0')}</span><div><strong>${historyTitles[item.action] || '更新复核结论'} · ${item.anomalyId}</strong><small>${item.reviewer} · ${item.reviewedAt || '2026-12-06 15:20'} · 已记录</small></div></li>`).join('')}</ol>` : '<p class="drawer-note">尚无处理记录。补件、人工复查、核算和放行操作都会写入此处。</p>'}</div>
     </div>
@@ -105,7 +116,9 @@ export function renderExpertReview(state = {}, { uiState = {}, readOnly = false 
   };
   const anomalies = currentState.anomalies;
   const unresolved = anomalies.filter((item) => !['included', 'confirmed', 'closed'].includes(item.status)).length;
-  const included = anomalies.filter((item) => ['included', 'confirmed', 'closed'].includes(item.status)).length;
+  const included = currentState.supplement?.status === 'not-requested'
+    ? anomalies.filter((item) => ['included', 'confirmed'].includes(item.status)).length
+    : currentState.supplement?.closureConditions?.length || 0;
   const selected = reviewCases.find((item) => item.id === uiState.reviewCase) || reviewCases[0];
   const queueOpen = reviewCases.length - (currentState.metricsReleased ? 1 : 0);
   const queue = reviewCases.map((item) => {

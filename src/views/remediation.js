@@ -34,6 +34,7 @@ export function renderRemediation(state = {}, { readOnly = false, uiState = {} }
   const expertRecheckDone = status === 'verified' || allClosuresVerified;
   const auditTitles = {
     'added-to-supplement': '加入供应商补件清单',
+    'removed-from-supplement': '从供应商补件清单移除',
     'expert-details-updated': '更新专家意见与补充字段',
     'supplement-requested': '发起供应商补件',
     'supplement-submitted': '供应商提交补充材料',

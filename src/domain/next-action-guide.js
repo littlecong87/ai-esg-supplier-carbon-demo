@@ -16,12 +16,13 @@ export function getNextActionGuide(step, state) {
   }
 
   if (step === 3) {
-    const pending = state.anomalies.filter((item) => !['included', 'confirmed', 'closed'].includes(item.status)).length;
-    if (pending > 0) {
-      return guide('active', '下一步：整理补件范围', `查看 AI 风险提示、依据和处理建议；需要供应商补充的事项点击“加入补件清单”，还剩 ${pending} 项待处理。`, '补件清单明确后，才能生成含责任人、期限与关闭条件的任务。', 'add-anomaly-supplement');
-    }
     if (state.supplement.status === 'not-requested') {
-      return guide('active', '补件范围已整理', '点击“生成供应商补件任务”，分配责任人、截止时间和逐项关闭条件。', '任务生成后进入供应商提交和 AI 预核验环节。', 'request-supplement');
+      const selected = state.anomalies.filter((item) => ['included', 'confirmed', 'closed'].includes(item.status)).length;
+      if (!selected) {
+        return guide('active', '下一步：勾选需补充事项', '查看 AI 风险、依据和处理建议；把确实需要供应商补充的项目勾选加入清单。选错时可取消勾选。', '只有勾选项会进入供应商任务；未勾选风险仍需人工处理。', 'set-anomaly-supplement');
+      }
+      const excluded = state.anomalies.length - selected;
+      return guide('active', '下一步：生成补件任务', `当前已勾选 ${selected} 项，点击“生成供应商补件任务（${selected} 项）”。若发现选错，可取消勾选；${excluded ? `${excluded} 项未勾选风险不会进入本次任务。` : '本次风险均已纳入补件。'}`, '任务只会带入勾选项；未勾选风险不会自动视为已解决。', 'request-supplement');
     }
     return guide('ready', '补件任务已生成', '点击页面底部“下一步”，查看供应商提交、AI 自动核验和人工复查。', '完成逐项复查后执行正式核算，再由人工审核放行指标。', 'tour-next');
   }
@@ -31,11 +32,17 @@ export function getNextActionGuide(step, state) {
       return guide('ready', '可信指标已放行', '点击页面底部“下一步”，把可信结果用于采购评审。', '采购会看到已核验指标，但系统不会自动作出采购结论。', 'tour-next');
     }
     if (state.supplement.status === 'requested') {
-      return guide('active', '下一步：模拟供应商补件', '点击“模拟供应商提交补件”，补交运输数据、因子版本说明和 9 月绿电凭证。', '提交后先由 AI 检查完整性、关联关系和期间，再进入人工复查。', 'complete-supplement');
+      const conditions = state.supplement.closureConditions || [];
+      return guide('active', '下一步：模拟供应商补件', `点击“模拟供应商提交补件”，完成本次任务中的 ${conditions.length} 项要求：${conditions.map((item) => item.title).join('；')}。`, '提交后先由 AI 检查完整性、关联关系和期间，再进入人工复查。', 'complete-supplement');
     }
     const remaining = state.supplement.closureConditions.filter((item) => item.status !== 'verified').length;
     if (remaining > 0) {
       return guide('active', '下一步：人工复查 AI 预核验', `AI 已自动检查材料完整性、字段关联和报告期间；请对照原始依据，逐项点击“人工复查通过”，剩余 ${remaining} 项。`, '人工复查决定是否满足关闭条件，AI 预核验本身不会放行指标。', 'verify-supplement');
+    }
+    const taskIds = new Set(state.supplement.closureConditions.map((item) => item.id));
+    const risksOutsideTask = state.anomalies.filter((item) => !taskIds.has(item.id) && item.status !== 'closed');
+    if (risksOutsideTask.length) {
+      return guide('active', '下一步：记录未纳入项的处理结论', `本次任务外还有 ${risksOutsideTask.length} 项风险。逐项填写处理依据，再点击“记录无需供应商补件”；没有供应商补件任务不等于风险已关闭。`, '所有异常都有补件复查或人工处理记录后，才可执行正式核算。', 'resolve-without-supplement');
     }
     if (state.supplement.calculation?.status !== 'completed') {
       return guide('active', '人工复查全部通过', '点击“执行正式核算”，按已确认的边界、功能单位与因子版本生成结果。', '核算结果会记录公式、批次、版本与数据来源；完成后再由人工审核放行。', 'run-formal-calculation');

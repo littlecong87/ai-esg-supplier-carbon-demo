@@ -29,12 +29,13 @@ export function renderDashboard(state = {}) {
           ? '<li><span class="severity medium">待审核放行</span><div><strong>华辰新材：正式核算结果待人工审核</strong><small>核对公式、边界、因子版本和数据来源</small></div></li>'
           : '<li><span class="severity medium">待正式核算</span><div><strong>华辰新材：人工复查已完成，待执行正式核算</strong><small>核算后再提交可信指标放行</small></div></li>'
       : state.supplement?.status === 'requested'
-        ? '<li><span class="severity medium">待补件</span><div><strong>华辰新材：3 项补件任务等待供应商提交</strong><small>截止 12 月 12 日</small></div></li>'
+        ? `<li><span class="severity medium">待补件</span><div><strong>华辰新材：${state.supplement.closureConditions.length} 项补件任务等待供应商提交</strong><small>截止 12 月 12 日</small></div></li>`
         : openAnomalies > 0
           ? `<li><span class="severity high">待处理</span><div><strong>华辰新材：${openAnomalies} 项 AI 风险提示待处理</strong><small>核对依据并整理供应商补件范围</small></div></li>`
           : '<li><span class="severity medium">待补件</span><div><strong>华辰新材：补件范围已整理，等待生成供应商任务</strong><small>确认责任人、截止时间和逐项关闭条件</small></div></li>';
   const eventTitles = {
     'added-to-supplement': '已加入供应商补件清单',
+    'removed-from-supplement': '已从供应商补件清单移除',
     'supplement-requested': '已发起供应商补件',
     'supplement-submitted': '供应商已提交补充材料',
     'ai-precheck-completed': 'AI 自动核验完成',

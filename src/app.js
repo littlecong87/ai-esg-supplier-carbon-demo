@@ -101,6 +101,7 @@ export function renderApp(target, route, currentState) {
     activeModule: module,
     content,
     readOnlySnapshot: route.readOnlySnapshot,
+    snapshotStep: route.name === 'tour' ? route.step : null,
     state: currentState,
   });
   document.body.classList.toggle('has-remediation-drawer', Boolean(target.querySelector('.remediation-drawer-layer')));
@@ -340,12 +341,50 @@ document.addEventListener('click', (event) => {
       return;
     }
   }
+  if (action === 'set-anomaly-supplement') {
+    const card = event.target.closest('.anomaly-card, .expert-issue-card');
+    const control = event.target.closest('input[type="checkbox"][data-id]');
+    const dirtyEditor = card?.querySelector('[data-anomaly-editor][data-dirty="true"]');
+    if (!control) return;
+    if (dirtyEditor) {
+      event.preventDefault();
+      const details = dirtyEditor.closest('details');
+      if (details) details.open = true;
+      const status = dirtyEditor.querySelector('[data-editor-status]');
+      if (status) status.textContent = '请先保存处理信息，再调整补件勾选状态。';
+      return;
+    }
+    applyAction({ type: 'SET_SUPPLEMENT_SELECTION', id: control.dataset.id, selected: control.checked });
+    return;
+  }
+  if (action === 'resolve-without-supplement') {
+    const decision = event.target.closest('.no-supplement-decision');
+    const control = event.target.closest('[data-id]');
+    const reason = decision?.querySelector('[data-no-supplement-reason]')?.value.trim() || '';
+    if (!reason) {
+      const status = decision?.querySelector('.no-supplement-status');
+      if (status) status.textContent = '请填写人工处理依据后再保存。';
+      decision?.querySelector('[data-no-supplement-reason]')?.focus();
+      return;
+    }
+    applyAction({ type: 'RESOLVE_WITHOUT_SUPPLEMENT', id: control?.dataset.id, reason });
+    return;
+  }
 
   if (action === 'start-tour') {
     markSession();
     state = createInitialDemoState();
     saveState();
     navigate('tour/1');
+  }
+  if (action === 'resume-tour-from-snapshot') {
+    const route = parseRoute(window.location.hash);
+    const step = route.name === 'tour' ? route.step : 1;
+    markSession();
+    state = createReadOnlySnapshot(step);
+    saveState();
+    if (window.location.hash === `#/tour/${step}`) renderCurrentRoute();
+    else navigate(`tour/${step}`);
   }
   if (action === 'explore-system') {
     markSession();

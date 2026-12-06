@@ -15,7 +15,7 @@ export function renderAnomalyCard(anomaly, { interactive = true, canEdit = true,
         <div class="anomaly-recommendation"><dt>建议处理${anomaly.expertResolution ? ' · 专家已编辑' : ''}</dt><dd>${escapeHtml(resolution)}</dd></div>
       </dl>
       ${renderExpertAnomalyEditor(anomaly, { editable: interactive && canEdit && !closed })}
-      ${interactive && canEdit && !closed ? `<div class="anomaly-card-action"><small>${included ? '已在补件清单中；任务生成前仍可修改处理意见和补充字段。' : '可先编辑处理意见和补充字段，再将需要供应商提供的内容加入补件清单。'}</small>${included ? `<button type="button" class="button button-secondary" data-action="edit-anomaly-details" data-id="${anomaly.id}">修改补件信息</button>` : `<button type="button" class="button button-secondary" data-action="add-anomaly-supplement" data-id="${anomaly.id}"${focused ? ' data-guide-focus="true"' : ''}>加入补件清单</button>`}</div>` : ''}
+      ${interactive && canEdit && !closed ? `<div class="anomaly-card-action"><label class="supplement-selection ${included ? 'selected' : ''}"${focused ? ' data-guide-focus="true"' : ''}><input type="checkbox" data-action="set-anomaly-supplement" data-id="${anomaly.id}" aria-label="${included ? '从补件清单移除：' : '加入补件清单：'}${anomaly.title}" ${included ? 'checked' : ''}><span><strong>${included ? '已加入本次补件' : '加入供应商补件'}</strong><small>${included ? '取消勾选可移除此项' : '勾选后列入供应商补件任务'}</small></span></label><button type="button" class="button button-secondary" data-action="edit-anomaly-details" data-id="${anomaly.id}">编辑处理意见与字段</button></div>` : ''}
     </article>
   `;
 }

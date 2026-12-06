@@ -7,7 +7,7 @@ export function renderProcurement(state = {}, { readOnly = false } = {}) {
   const released = Boolean(state.metricsReleased);
   const progress = state.supplement?.status === 'submitted' ? '92%' : '82%';
   const currentAnomalies = state.anomalies?.length ? state.anomalies : demoData.anomalies.map((item) => ({ ...item, status: 'unresolved' }));
-  const allIncluded = currentAnomalies.every((item) => ['included', 'confirmed', 'closed'].includes(item.status));
+  const selectedSupplementCount = currentAnomalies.filter((item) => ['included', 'confirmed', 'closed'].includes(item.status)).length;
   const reviewCaseBySupplier = {
     'supplier-anheng': 'supplier-anheng',
     'supplier-jingyuan': 'supplier-jingyuan',
@@ -19,7 +19,7 @@ export function renderProcurement(state = {}, { readOnly = false } = {}) {
       if (released) return '<button class="button button-secondary" data-action="open-review-case" data-case-id="supplier-huachen">查看核验记录</button>';
       if (state.supplement?.status === 'submitted') return '<button class="button button-primary" data-action="open-review-case" data-case-id="supplier-huachen">查看 AI 核验与人工复查</button>';
       if (state.supplement?.status === 'requested') return '<button class="button button-primary" data-action="complete-supplement">模拟供应商提交补件</button>';
-      if (allIncluded) return '<button class="button button-primary" data-action="request-supplement">生成供应商补件任务</button>';
+      if (selectedSupplementCount) return `<button class="button button-primary" data-action="request-supplement">生成供应商补件任务（${selectedSupplementCount} 项）</button>`;
       return '<button class="button button-primary" data-action="open-review-case" data-case-id="supplier-huachen">整理补件范围</button>';
     }
     if (item.trusted) return '<button class="button button-secondary" data-action="open-supplier-view" data-view="sources">查看来源</button>';
