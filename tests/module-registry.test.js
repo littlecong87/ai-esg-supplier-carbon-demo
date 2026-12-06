@@ -5,13 +5,13 @@ import { moduleRegistry } from '../src/views/module-registry.js';
 
 test('module registry exposes every exploration module in navigation order', () => {
   assert.deepEqual(moduleRegistry.map((module) => module.id), [
+    'about',
     'dashboard',
     'suppliers',
     'ai-validation',
     'expert-review',
     'procurement',
     'remediation',
-    'about',
   ]);
 });
 
