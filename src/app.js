@@ -57,7 +57,7 @@ const uiState = {
   selectedSupplier: 'supplier-huachen',
   activeEvidence: 'transport',
   reviewCase: 'supplier-huachen',
-  fieldParseStatus: 'parsed',
+  fieldParseStatus: new URLSearchParams(window.location.search).get('fieldStatus') === 'unrecognized' ? 'unparsed' : 'parsed',
   dictionaryFieldId: '',
   editingFieldId: '',
   fieldOverrides: loadFieldOverrides(),
