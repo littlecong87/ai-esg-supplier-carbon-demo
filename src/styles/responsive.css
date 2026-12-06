@@ -1,0 +1,34 @@
+@media (max-width: 390px) {
+  body { font-size: 16px; }
+  .shell, .landing-nav { width: min(calc(100% - 24px), var(--shell)); }
+  .brand-mark { width: 40px; height: 40px; }
+  .brand strong { font-size: .9rem; }
+  .hero { padding-top: 50px; }
+  .hero h1 { font-size: 2.25rem; }
+  .hero-lead { font-size: 1rem; }
+  .hero-visual { border-radius: 18px; }
+  .visual-header { align-items: flex-start; flex-direction: column; }
+  .file-row { grid-template-columns: 36px 1fr; display: grid; }
+  .file-row strong { grid-column: 2; }
+  .value-section, .journey-section { padding-block: 64px; }
+  .landing-footer { padding-block: 32px; }
+  .product-topbar > div strong { font-size: .92rem; }
+  .product-topbar > div small { display: none; }
+  .product-content { padding-inline: 12px; }
+  .guide-panel, .workspace-card, .task-card, .supplier-scorecard, .citation-card, .value-summary,
+  .chart-card, .todo-card, .value-chain-card, .comparison-card, .decision-card, .timeline-card,
+  .impact-card, .about-hero, .production-path { padding: 18px; }
+  .guide-panel h2 { font-size: 1.45rem; }
+  .tour-progress-item { gap: 5px; }
+  .tour-progress-item small { font-size: .7rem; }
+  .tour-actions { padding: 10px 12px max(10px, env(safe-area-inset-bottom)); }
+  .button, button, [role="button"] { min-height: 44px; }
+  .document-preview, .field-panel { padding: 14px; }
+  .document-page { padding: 22px 16px; }
+  .parsed-field { align-items: flex-start; flex-direction: column; }
+  .anomaly-card dl div { grid-template-columns: 1fr; gap: 2px; }
+  .comparison-card { padding: 18px; }
+  .review-case { padding: 18px; }
+  .snapshot-banner { font-size: .8rem; }
+}
+
