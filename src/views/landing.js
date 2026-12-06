@@ -1,10 +1,10 @@
 import { demoData } from '../data/demo-data.js';
 
 const valueCards = [
-  { label: '核验效率', value: '人工工时降低 50%+', note: '以同类材料人工基线对比' },
-  { label: '数据可信', value: '关键字段完整率 95%+', note: '结果可追溯到原始证据' },
-  { label: '业务采纳', value: '进入采购评审', note: '记录真实引用，不自动决策' },
-  { label: '整改闭环', value: '责任到人、按期复验', note: '同口径追踪整改前后变化' },
+  { label: '核验效率', value: '人工工时降低 50%+', type: '建议试点目标', note: '以同类材料人工基线对比' },
+  { label: '数据可信', value: '关键字段完整率 95%+', type: '建议试点目标', note: '结果可追溯到原始证据' },
+  { label: '业务采纳', value: '进入采购评审', type: '待业务确认', note: '记录真实引用，不自动决策' },
+  { label: '整改闭环', value: '责任到人、按期复验', type: '演示模拟流程', note: '同口径追踪整改前后变化' },
 ];
 
 export function renderLanding() {
@@ -62,6 +62,7 @@ export function renderLanding() {
           <article class="value-card">
             <span>${card.label}</span>
             <strong>${card.value}</strong>
+            <small>${card.type}</small>
             <p>${card.note}</p>
           </article>
         `).join('')}

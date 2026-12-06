@@ -1,4 +1,6 @@
 import { createInitialDemoState, createReadOnlySnapshot, transitionDemo } from './domain/demo-state.js';
+import { resolveTourStep } from './domain/tour-navigation.js';
+import { createSafeSessionStore } from './domain/session-store.js';
 import { parseRoute, navigate } from './router.js';
 import { renderLanding } from './views/landing.js';
 import { renderTour } from './views/tour.js';
@@ -6,29 +8,50 @@ import { renderAppShell, renderModulePlaceholder } from './components/app-shell.
 import { getModule } from './views/module-registry.js';
 
 const root = document.querySelector('#app');
+let nativeSessionStorage = null;
+try {
+  nativeSessionStorage = window.sessionStorage;
+} catch {
+  nativeSessionStorage = null;
+}
+const sessionStore = createSafeSessionStore(nativeSessionStorage);
+
+function isValidStoredState(value) {
+  return value
+    && Number.isInteger(value.currentStep)
+    && value.currentStep >= 1
+    && value.currentStep <= 6
+    && Array.isArray(value.completedSteps)
+    && Array.isArray(value.anomalies)
+    && value.supplement
+    && value.procurementCitation;
+}
+
 function loadState() {
   try {
-    return JSON.parse(sessionStorage.getItem('ai-esg-demo-state')) || createInitialDemoState();
+    const restored = JSON.parse(sessionStore.getItem('ai-esg-demo-state'));
+    return isValidStoredState(restored) ? restored : createInitialDemoState();
   } catch {
     return createInitialDemoState();
   }
 }
 
 let state = loadState();
-let hasSession = sessionStorage.getItem('ai-esg-demo-session') === 'active';
+let hasSession = sessionStore.getItem('ai-esg-demo-session') === 'active';
 const uiState = {
   supplierFilter: '全部',
   selectedSupplier: 'supplier-huachen',
-  remediationClosed: false,
+  activeEvidence: 'transport',
+  reviewCase: 'supplier-huachen',
 };
 
 function markSession() {
   hasSession = true;
-  sessionStorage.setItem('ai-esg-demo-session', 'active');
+  sessionStore.setItem('ai-esg-demo-session', 'active');
 }
 
 function saveState() {
-  sessionStorage.setItem('ai-esg-demo-state', JSON.stringify(state));
+  sessionStore.setItem('ai-esg-demo-state', JSON.stringify(state));
 }
 
 function applyAction(action) {
@@ -48,7 +71,7 @@ export function renderApp(target, route, currentState) {
   const module = route.name === 'system' ? route.module : ['suppliers', 'ai-validation', 'ai-validation', 'expert-review', 'procurement', 'remediation'][route.step - 1];
   const displayState = route.readOnlySnapshot ? createReadOnlySnapshot(route.step || 1) : currentState;
   const content = route.name === 'tour'
-    ? renderTour(route.readOnlySnapshot ? route.step : currentState.currentStep, displayState, { readOnly: route.readOnlySnapshot })
+    ? renderTour(route.readOnlySnapshot ? route.step : currentState.currentStep, displayState, { readOnly: route.readOnlySnapshot, uiState })
     : getModule(module).render(displayState, { readOnly: route.readOnlySnapshot, uiState });
   target.innerHTML = renderAppShell({
     activeModule: module,
@@ -60,6 +83,17 @@ export function renderApp(target, route, currentState) {
 
 function renderCurrentRoute() {
   const route = parseRoute(window.location.hash, { hasSession });
+  if (route.name === 'tour' && hasSession && !route.readOnlySnapshot) {
+    const resolved = resolveTourStep(route.step, state);
+    if (resolved.redirected) {
+      navigate(`tour/${resolved.step}`);
+      return;
+    }
+    if (state.currentStep !== resolved.step) {
+      state = { ...state, currentStep: resolved.step };
+      saveState();
+    }
+  }
   renderApp(root, route, state);
 }
 
@@ -95,8 +129,12 @@ document.addEventListener('click', (event) => {
     renderCurrentRoute();
   }
   if (action === 'open-validation') navigate('system/ai-validation');
-  if (action === 'mark-remediation') {
-    uiState.remediationClosed = true;
+  if (action === 'select-evidence') {
+    uiState.activeEvidence = event.target.closest('[data-evidence]').dataset.evidence;
+    renderCurrentRoute();
+  }
+  if (action === 'select-review-case') {
+    uiState.reviewCase = event.target.closest('[data-id]').dataset.id;
     renderCurrentRoute();
   }
   if (action === 'complete-step') applyAction({ type: 'COMPLETE_STEP_ACTION', step: Number(event.target.closest('[data-step]').dataset.step) });

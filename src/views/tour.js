@@ -72,9 +72,9 @@ function stepOne(state, readOnly) {
   `;
 }
 
-function stepTwo(state, readOnly) {
+function stepTwo(state, readOnly, uiState = {}) {
   const complete = state.completedSteps.includes(2);
-  return `${renderEvidencePanel({ readOnly })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2" ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
+  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport' })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2" ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
 }
 
 function stepThree(state, readOnly) {
@@ -139,8 +139,8 @@ function stepSix() {
   `;
 }
 
-export function renderTour(step, state, { readOnly = false } = {}) {
-  const view = [stepOne, stepTwo, stepThree, stepFour, stepFive, stepSix][step - 1](state, readOnly);
+export function renderTour(step, state, { readOnly = false, uiState = {} } = {}) {
+  const view = [stepOne, stepTwo, stepThree, stepFour, stepFive, stepSix][step - 1](state, readOnly, uiState);
   return `
     <section class="tour-shell ${readOnly ? 'read-only' : ''}">
       ${readOnly ? '<div class="snapshot-banner inline"><strong>只读示例快照</strong><span>页面已补齐前置状态，便于通过直链独立阅读。</span></div>' : ''}

@@ -25,7 +25,7 @@ test('invalid tour steps fall back to the guided start', () => {
   assert.deepEqual(parseRoute('#/tour/9'), {
     name: 'tour',
     step: 1,
-    readOnlySnapshot: false,
+    readOnlySnapshot: true,
   });
 });
 

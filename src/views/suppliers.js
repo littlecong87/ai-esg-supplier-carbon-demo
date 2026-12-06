@@ -2,8 +2,15 @@ import { demoData } from '../data/demo-data.js';
 
 export function renderSuppliers(state = {}, { uiState = {}, readOnly = false } = {}) {
   const filter = uiState.supplierFilter || '全部';
-  const suppliers = filter === '全部' ? demoData.suppliers : demoData.suppliers.filter((item) => item.status === filter);
-  const selected = demoData.suppliers.find((item) => item.id === (uiState.selectedSupplier || 'supplier-huachen')) || demoData.suppliers[0];
+  const scenarioSupplier = {
+    ...demoData.suppliers[0],
+    completeness: state.metricsReleased ? 98 : 82,
+    risks: state.metricsReleased ? 0 : (state.anomalies?.filter((item) => item.status !== 'closed').length ?? 3),
+    status: state.metricsReleased ? '已核验' : state.supplement?.status === 'requested' ? '待补件' : '待复核',
+  };
+  const allSuppliers = [scenarioSupplier, ...demoData.suppliers.slice(1)];
+  const suppliers = filter === '全部' ? allSuppliers : allSuppliers.filter((item) => item.status === filter);
+  const selected = allSuppliers.find((item) => item.id === (uiState.selectedSupplier || 'supplier-huachen')) || allSuppliers[0];
   return `
     <section class="system-view suppliers-view">
       <div class="view-heading"><div><p class="eyebrow">SUPPLIER DATA</p><h1>供应商数据工作台</h1><p>统一查看材料完整度、核验状态与风险分布。</p></div><span class="status status-warning">${demoData.suppliers.filter((item) => item.risks > 0).length} 家需处理</span></div>
