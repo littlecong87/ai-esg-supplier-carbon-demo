@@ -180,6 +180,12 @@ function renderCurrentRoute() {
   renderApp(root, route, state);
 }
 
+function scrollToLocatedEvidence() {
+  window.requestAnimationFrame(() => {
+    root.querySelector('[data-evidence-target="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+  });
+}
+
 function markExpertEditorDirty(editor, message = '有未保存修改，请保存后再加入补件清单。') {
   if (!editor) return;
   editor.dataset.dirty = 'true';
@@ -204,6 +210,15 @@ document.addEventListener('click', (event) => {
   if (action === 'close-data-dictionary') {
     uiState.dictionaryFieldId = '';
     renderCurrentRoute();
+    return;
+  }
+  if (action === 'select-field-card') {
+    const control = event.target.closest('[data-field-id][data-evidence]');
+    uiState.activeEvidence = control.dataset.evidence;
+    uiState.activeDataFieldId = control.dataset.fieldId;
+    uiState.dictionaryFieldId = '';
+    renderCurrentRoute();
+    scrollToLocatedEvidence();
     return;
   }
   if (action === 'select-remediation-supplier') {
@@ -353,6 +368,7 @@ document.addEventListener('click', (event) => {
       uiState.activeEvidence = categoryControl.dataset.firstEvidence;
     }
     renderCurrentRoute();
+    if (categoryControl.dataset.firstField) scrollToLocatedEvidence();
   }
   if (action === 'select-field-source') {
     const control = event.target.closest('[data-evidence]');
@@ -360,6 +376,7 @@ document.addEventListener('click', (event) => {
     uiState.activeDataFieldId = control.dataset.fieldId;
     uiState.dictionaryFieldId = '';
     renderCurrentRoute();
+    scrollToLocatedEvidence();
   }
   if (action === 'select-review-case') {
     uiState.reviewCase = event.target.closest('[data-id]').dataset.id;

@@ -119,11 +119,20 @@
 .document-page h3 { font-size: 1.3rem; }
 .document-page p { color: #4f565d; font-family: Georgia, "Songti SC", serif; font-size: .9rem; }
 .evidence-highlight { padding: 8px 10px; background: #fff1ad; box-shadow: inset 3px 0 #d39419; }
-.doc-table { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 20px; background: #dedbd2; }
-.doc-table > * { padding: 9px; background: #fffefa; font-size: .78rem; }
+.doc-table { display: grid; grid-template-columns: 1fr; gap: 6px; margin-top: 20px; }
+.doc-table-row { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(0, 1.3fr); gap: 8px 12px; align-items: center; padding: 9px; border: 1px solid transparent; border-radius: 7px; background: #fffefa; }
+.doc-table-row > * { padding: 0; background: transparent; font-size: .78rem; }
+.doc-table-row > span { color: var(--ink-500); }
+.doc-table-row > strong { color: var(--ink-900); }
+.doc-table-row > small { grid-column: 1 / -1; color: var(--blue-600); font-size: .68rem; font-weight: 700; }
+.doc-table-row.evidence-target-active { scroll-margin: 120px; border-color: var(--blue-600); background: #eaf3ff; box-shadow: 0 0 0 3px rgba(20, 102, 216, .12); }
+.doc-table-row.evidence-target-active > * { background: transparent; }
 .field-panel { display: flex; flex-direction: column; gap: 10px; }
 .status-success { color: var(--green-600); background: var(--green-100); }
-.parsed-field { width: 100%; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; }
+.parsed-field { position: relative; width: 100%; padding: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; }
+.parsed-field-locator { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.parsed-field-locator:focus-visible { outline: 2px solid var(--blue-600); outline-offset: -4px; }
+.parsed-field-main, .parsed-field-result { position: relative; z-index: 1; pointer-events: none; }
 .parsed-field span { display: grid; }
 .parsed-field small { color: var(--ink-500); }
 .parsed-field em { color: var(--blue-600); font-size: .76rem; font-style: normal; }
@@ -491,14 +500,14 @@ button.table-row:hover, .table-row.selected { background: #f0faf7; }
 .parsed-field-main strong { font-size: .84rem; }
 .parsed-field-main em { color: var(--blue-600); font-size: .7rem; font-style: normal; }
 .parsed-field-main > em { color: var(--ink-500); }
-.field-source-links { display: flex !important; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.field-source-link { width: fit-content; padding: 4px 6px; border: 1px solid #d5e6ee; border-radius: 7px; color: var(--blue-600); background: #f3f9fc; display: inline-flex !important; align-items: center; gap: 4px; cursor: pointer; font: inherit; font-size: .64rem; line-height: 1.2; }
+.field-source-links { display: flex !important; flex-wrap: wrap; gap: 5px; margin-top: 5px; pointer-events: none; }
+.field-source-link { position: relative; z-index: 2; width: fit-content; padding: 4px 6px; border: 1px solid #d5e6ee; border-radius: 7px; color: var(--blue-600); background: #f3f9fc; display: inline-flex !important; align-items: center; gap: 4px; cursor: pointer; font: inherit; font-size: .64rem; line-height: 1.2; pointer-events: auto; }
 .field-source-link:hover { border-color: var(--blue-600); background: #e9f3ff; }
 .field-source-link .source-type-label { font-size: .56rem; }
 .parsed-field-result { flex: 0 0 auto; text-align: right; }
 .parsed-field-result b { color: var(--navy-900); font-size: .76rem; }
 .parsed-field-result small { display: block; }
-.parsed-field-result .text-button { margin-top: 5px; font-size: .67rem; }
+.parsed-field-result .text-button { position: relative; z-index: 2; margin-top: 5px; font-size: .67rem; pointer-events: auto; }
 .parsed-field.field-risk .parsed-field-result small { color: var(--amber-600); }
 .field-boundary-note { padding: 12px; border-radius: 9px; background: var(--surface); display: grid; gap: 3px; }
 .field-boundary-note small { color: var(--ink-500); font-size: .73rem; line-height: 1.45; }
