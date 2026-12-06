@@ -107,6 +107,7 @@ function updateGuidePopoverPosition({ revealTarget = false } = {}) {
     const gap = 18;
     const anchor = actionTarget.getBoundingClientRect();
     const panel = popover.getBoundingClientRect();
+    const controls = root.querySelector('.tour-actions')?.getBoundingClientRect();
     const width = panel.width;
     const height = panel.height;
     const centeredTop = anchor.top + (anchor.height - height) / 2;
@@ -117,17 +118,22 @@ function updateGuidePopoverPosition({ revealTarget = false } = {}) {
       { placement: 'bottom', left: centeredLeft, top: anchor.bottom + gap },
       { placement: 'top', left: centeredLeft, top: anchor.top - height - gap },
     ];
-    const fits = ({ left, top }) => left >= padding
-      && top >= padding
-      && left + width <= viewportWidth - padding
-      && top + height <= viewportHeight - padding;
-    const overlapsAnchor = ({ left, top }) => left < anchor.right
-      && left + width > anchor.left
-      && top < anchor.bottom
-      && top + height > anchor.top;
-    const choice = candidates.find((candidate) => fits(candidate) && !overlapsAnchor(candidate))
-      || candidates.find(fits)
-      || candidates[0];
+    const overlapArea = (left, top, rect) => {
+      if (!rect) return 0;
+      const overlapWidth = Math.max(0, Math.min(left + width, rect.right) - Math.max(left, rect.left));
+      const overlapHeight = Math.max(0, Math.min(top + height, rect.bottom) - Math.max(top, rect.top));
+      return overlapWidth * overlapHeight;
+    };
+    const score = ({ left, top }) => {
+      const overflow = Math.max(0, padding - left)
+        + Math.max(0, left + width - viewportWidth + padding)
+        + Math.max(0, padding - top)
+        + Math.max(0, top + height - viewportHeight + padding);
+      return overflow * 100
+        + overlapArea(left, top, anchor) * 30
+        + overlapArea(left, top, controls) * 30;
+    };
+    const choice = candidates.reduce((best, candidate) => score(candidate) < score(best) ? candidate : best);
     const left = Math.max(padding, Math.min(choice.left, viewportWidth - width - padding));
     const top = Math.max(padding, Math.min(choice.top, viewportHeight - height - padding));
 
