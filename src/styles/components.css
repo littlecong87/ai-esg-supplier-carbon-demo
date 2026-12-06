@@ -183,7 +183,7 @@
 .baseline-card span, .baseline-card small { color: #9eb1bf; font-size: .78rem; }
 .baseline-card strong { font-size: 1.55rem; }
 .baseline-card p { margin: 4px 0; color: #d8e1e7; font-size: .85rem; }
-.tour-progress { display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--line); padding-top: 18px; }
+.tour-progress { display: grid; grid-template-columns: repeat(6, 1fr); border-bottom: 1px solid var(--line); padding-bottom: 18px; }
 .tour-progress-item { display: flex; align-items: center; gap: 8px; color: var(--ink-500); }
 .tour-progress-item span { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-size: .72rem; font-weight: 800; }
 .tour-progress-item.current { color: var(--navy-900); font-weight: 800; }

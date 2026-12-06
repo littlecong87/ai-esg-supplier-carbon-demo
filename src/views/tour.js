@@ -3,7 +3,7 @@ import { renderAnomalyCard } from '../components/anomaly-card.js';
 import { renderEvidencePanel } from '../components/evidence-panel.js';
 import { renderIndicatorGovernance } from '../components/indicator-governance.js';
 import { escapeHtml, renderSupplementFields } from '../components/expert-anomaly-editor.js';
-import { renderTourControls } from '../components/tour-controls.js';
+import { renderTourControls, renderTourProgress } from '../components/tour-controls.js';
 import { getNextActionGuide } from '../domain/next-action-guide.js';
 
 function focusAttr(guide, target) {
@@ -121,6 +121,7 @@ export function renderTour(step, state, { readOnly = false, uiState = {} } = {})
   return `
     <section class="tour-shell ${readOnly ? 'read-only' : ''}">
       ${readOnly ? '<div class="snapshot-banner inline"><strong>只读示例快照</strong><span>页面已补齐前置状态，便于通过直链独立阅读。</span></div>' : ''}
+      ${renderTourProgress(step)}
       <div class="tour-workspace">${nextAction ? renderNextActionGuide(nextAction) : ''}${view}</div>
       ${renderTourControls(step, state, { readOnly, guide: nextAction })}
     </section>
