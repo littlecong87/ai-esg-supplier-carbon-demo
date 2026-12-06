@@ -47,6 +47,7 @@ const uiState = {
   activeEvidence: 'transport',
   reviewCase: 'supplier-huachen',
   dictionaryFieldId: '',
+  selectedRemediationSupplier: 'supplier-huachen',
 };
 
 function markSession() {
@@ -281,6 +282,20 @@ document.addEventListener('click', (event) => {
   if (action === 'open-expert-review') navigate('system/expert-review');
   if (action === 'open-review-case') {
     uiState.reviewCase = event.target.closest('[data-case-id]').dataset.caseId;
+    navigate('system/expert-review');
+  }
+  if (action === 'select-remediation-supplier') {
+    uiState.selectedRemediationSupplier = event.target.closest('[data-id]').dataset.id;
+    renderCurrentRoute();
+  }
+  if (action === 'open-tracked-supplier') {
+    uiState.selectedSupplier = event.target.closest('[data-id]').dataset.id;
+    uiState.supplierView = 'overview';
+    uiState.supplierFilter = '全部';
+    navigate('system/suppliers');
+  }
+  if (action === 'open-tracked-review') {
+    uiState.reviewCase = event.target.closest('[data-id]').dataset.id;
     navigate('system/expert-review');
   }
   if (action === 'open-evidence') {

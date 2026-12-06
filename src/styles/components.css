@@ -773,6 +773,75 @@ button.indicator-source-chip:hover { border-color: var(--blue-600); background: 
   .data-dictionary-meta { grid-template-columns: 1fr; }
 }
 
+.supplier-tracking-overview { margin-bottom: 16px; display: grid; gap: 14px; }
+.supplier-tracking-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.supplier-tracking-kpis article { min-width: 0; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); display: grid; gap: 5px; }
+.supplier-tracking-kpis article > span { color: var(--ink-500); font-size: .72rem; }
+.supplier-tracking-kpis article > strong { color: var(--navy-900); font-size: 1.25rem; }
+.supplier-tracking-kpis article > small { color: var(--ink-500); font-size: .68rem; line-height: 1.4; }
+.supplier-tracking-panel, .tracked-supplier-detail { padding: 21px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--white); }
+.supplier-tracking-heading, .tracked-supplier-head { margin-bottom: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.supplier-tracking-heading > div > span, .tracked-supplier-head > div > span { color: var(--green-700); font-size: .67rem; font-weight: 850; letter-spacing: .1em; }
+.supplier-tracking-heading h2, .tracked-supplier-head h2 { margin: 4px 0; color: var(--navy-900); font-size: 1.15rem; }
+.supplier-tracking-heading p, .tracked-supplier-head p { margin: 0; color: var(--ink-500); font-size: .75rem; }
+.supplier-tracking-heading .prototype-pill { flex: 0 0 auto; }
+.supplier-tracking-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.supplier-tracking-table { min-width: 1050px; }
+.supplier-tracking-row { min-height: 66px; padding: 10px 12px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1.1fr 1.15fr .95fr 1.15fr .85fr auto; align-items: center; gap: 12px; font-size: .72rem; }
+.supplier-tracking-row:last-child { border-bottom: 0; }
+.supplier-tracking-row > span { min-width: 0; display: grid; gap: 4px; }
+.supplier-tracking-row > span > strong, .supplier-tracking-row > span > b, .tracking-progress > strong { color: var(--navy-900); font-size: .72rem; }
+.supplier-tracking-row > span > small { color: var(--ink-500); font-size: .64rem; line-height: 1.35; }
+.tracking-table-head { min-height: 39px; color: var(--ink-500); background: var(--surface); font-size: .66rem; font-weight: 800; }
+.tracking-table-head > span { display: block; }
+.supplier-tracking-row.selected { background: #f0faf7; box-shadow: inset 3px 0 var(--green-600); }
+.tracking-status { width: fit-content; padding: 4px 8px; border-radius: 999px; font-size: .64rem; font-weight: 800; white-space: nowrap; }
+.tracking-status-released { color: var(--green-700); background: var(--green-100); }
+.tracking-status-supplier, .tracking-status-rectifying, .tracking-status-review { color: var(--amber-600); background: var(--amber-100); }
+.tracking-status-risk { color: var(--red-600); background: #fff0f2; }
+.tracking-progress > span { height: 5px; overflow: hidden; border-radius: 99px; background: #e8edf0; }
+.tracking-progress > span > i { height: 100%; display: block; border-radius: inherit; background: var(--green-600); }
+.tracking-updated { color: var(--ink-500); font-size: .67rem; }
+.supplier-tracking-row .text-button { width: fit-content; white-space: nowrap; font-size: .68rem; }
+.supplier-tracking-footnote { margin: 10px 2px 0; color: var(--ink-500); font-size: .67rem; line-height: 1.5; }
+.tracked-supplier-detail { margin-top: 15px; }
+.tracked-supplier-head { align-items: center; }
+.tracked-supplier-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tracked-supplier-facts article { min-width: 0; padding: 12px; border-radius: 9px; background: var(--surface); display: grid; align-content: start; gap: 6px; }
+.tracked-supplier-facts article > span { color: var(--ink-500); font-size: .66rem; }
+.tracked-supplier-facts article > strong { color: var(--navy-900); font-size: .72rem; line-height: 1.45; }
+.supplier-remediation-stages { margin: 18px 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.supplier-remediation-stages li { position: relative; display: grid; justify-items: center; gap: 6px; color: var(--ink-500); text-align: center; }
+.supplier-remediation-stages li::before { position: absolute; top: 14px; left: 50%; width: 100%; height: 1px; background: var(--line); content: ''; }
+.supplier-remediation-stages li:last-child::before { display: none; }
+.supplier-remediation-stages li > span { z-index: 1; width: 28px; height: 28px; border: 1px solid var(--line); border-radius: 50%; background: var(--white); display: grid; place-items: center; font-size: .68rem; font-weight: 800; }
+.supplier-remediation-stages li > small { z-index: 1; padding: 0 4px; background: var(--white); font-size: .64rem; }
+.supplier-remediation-stages li.done > span { color: var(--white); border-color: var(--green-600); background: var(--green-600); }
+.supplier-remediation-stages li.current > span { color: var(--navy-900); border-color: var(--amber-600); background: var(--amber-100); }
+.tracked-supplier-next { padding: 14px 16px; border-left: 3px solid var(--blue-600); border-radius: 0 10px 10px 0; background: var(--blue-100); }
+.tracked-supplier-next > span { color: var(--blue-600); font-size: .72rem; font-weight: 800; }
+.tracked-supplier-next p { margin: 5px 0; color: var(--ink-800); font-size: .82rem; line-height: 1.55; }
+.tracked-supplier-next small { color: var(--ink-500); font-size: .66rem; line-height: 1.45; }
+.tracked-supplier-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 980px) {
+  .supplier-tracking-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tracked-supplier-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .supplier-tracking-heading, .tracked-supplier-head { align-items: flex-start; flex-direction: column; }
+  .supplier-tracking-panel, .tracked-supplier-detail { padding: 15px; }
+  .supplier-remediation-stages { min-width: 420px; }
+  .tracked-supplier-detail { overflow-x: auto; }
+  .tracked-supplier-facts { grid-template-columns: 1fr; }
+  .tracked-supplier-actions .button { width: 100%; }
+}
+
+@media (max-width: 420px) {
+  .supplier-tracking-kpis { grid-template-columns: 1fr 1fr; }
+}
+
 @media (max-width: 980px) {
   .verification-stage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .indicator-governance-grid { grid-template-columns: 1fr; }
