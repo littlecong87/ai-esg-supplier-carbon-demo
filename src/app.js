@@ -228,8 +228,11 @@ document.addEventListener('submit', (event) => {
     reviewer: '演示用户',
   };
   sessionStore.setItem('ai-esg-field-overrides', JSON.stringify(uiState.fieldOverrides));
+  uiState.activeEvidence = editor.dataset.evidence;
+  uiState.activeDataFieldId = fieldId;
   uiState.editingFieldId = '';
   renderCurrentRoute();
+  scrollToLocatedEvidence();
 });
 
 document.addEventListener('click', (event) => {
@@ -256,7 +259,10 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (action === 'start-edit-field') {
-    uiState.editingFieldId = event.target.closest('[data-field-id]').dataset.fieldId;
+    const control = event.target.closest('[data-field-id]');
+    uiState.editingFieldId = control.dataset.fieldId;
+    uiState.activeEvidence = control.dataset.evidence;
+    uiState.activeDataFieldId = control.dataset.fieldId;
     renderCurrentRoute();
     root.querySelector('[data-field-editor] [name="value"]')?.focus();
     return;
