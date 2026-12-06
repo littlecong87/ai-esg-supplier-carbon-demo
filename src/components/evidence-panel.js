@@ -81,6 +81,20 @@ const fields = [
   { id: 'certificate', category: 'energy', label: '绿电凭证与覆盖期间', value: '凭证覆盖 1—8 月', confidence: '95.3%', result: '期间待确认', risk: true, sources: [{ kind: 'PDF', label: '绿电凭证 · 第 5 页', evidenceId: 'certificate' }, { kind: 'XLSX', label: '月度用电 · 9 月', evidenceId: 'energy' }] },
 ];
 
+const fieldStandards = {
+  identity: { code: 'SUP-ENTITY-001', definition: '记录提供碳数据的供应商法人主体名称，并与采购、合同和报告中的主体保持一致。', type: '文本（主体名称）', unit: '—', period: '按供应商主体维护；报告批次引用时固化版本', required: '必填', rule: '主体名称需与 SRM 供应商主档匹配；存在简称或子公司关系时，保留关系说明并由专家确认。', example: '华辰新材（苏州）有限公司' },
+  'credit-code': { code: 'SUP-ENTITY-002', definition: '用于唯一识别供应商法人主体的统一社会信用代码。', type: '文本（18 位代码）', unit: '—', period: '按主体维护；主体变更时留存历史值', required: '必填', rule: '校验 18 位编码格式，并与 SRM 主档及报告主体进行一致性匹配。', example: '91320500********4821' },
+  factory: { code: 'SUP-SITE-001', definition: '标识实际生产工厂及其所属供应商主体，用于限定能源、产量和排放数据的组织边界。', type: '工厂编码 + 地址', unit: '—', period: '按报告期及工厂记录', required: '必填', rule: '工厂须归属已确认的供应商主体；跨厂数据不得合并后重复计入。', example: 'HC-SZ-01 · 苏州高新区' },
+  'product-code': { code: 'PROD-MASTER-001', definition: '采购物料与碳足迹报告产品之间的标准化映射关系。', type: '物料编码 + 产品系列', unit: '—', period: '按产品版本和报告批次维护', required: '必填', rule: '采购物料编码应映射到明确产品系列；变更需留存生效日期和映射版本。', example: 'HM-NCM-01 · NCM 高镍系列' },
+  unit: { code: 'PCF-FUNCTION-UNIT-001', definition: '碳足迹核算所对应的产品数量基准，保证排放量与产量使用同一功能单位。', type: '数值 + 单位', unit: '吨合格产品', period: '每份产品碳足迹报告', required: '必填', rule: '功能单位应与报告核算结果、产量数据和采购物料口径一致。', example: '1 吨高镍正极材料' },
+  energy: { code: 'ACT-ENERGY-ELEC-001', definition: '报告期内工厂用于生产活动的外购电力总量，可按月份、工厂或产线拆分。', type: '数值（小数）', unit: 'MWh', period: '月度，归集至报告期', required: '必填', rule: '数值须为非负；单位统一换算为 MWh；需与能源台账及 ERP 汇总核对。', example: '12,480 MWh · 2026 年 1—9 月' },
+  'natural-gas': { code: 'ACT-ENERGY-GAS-001', definition: '报告期内工厂用于生产活动的天然气消耗量。', type: '数值（小数）', unit: 'm³', period: '月度，归集至报告期', required: '按工厂能源结构适用时必填', rule: '需记录计量单位、月份和工厂；不同热值单位须依据规则换算并保留换算依据。', example: '86,200 m³ · 2026 年 1—9 月' },
+  production: { code: 'ACT-PRODUCTION-001', definition: '报告期内与碳排放核算边界对应的合格产品产量，并保留生产批次关联。', type: '数值 + 批次数组', unit: '吨 / 批次', period: '按生产批次归集，按月汇总', required: '必填', rule: '产量须与功能单位、工厂、产品和报告期一致；批次合计应与 MES 汇总量匹配。', example: '48,300 吨 / 9 个批次' },
+  transport: { code: 'PCF-ACT-TRANSPORT-001', definition: '生命周期边界内上游运输活动数据，用于核算原材料从来源地至工厂的运输排放。', type: '运输方式 + 距离 + 运输量', unit: '方式、km、t 或 t·km', period: '按运输批次或月度覆盖报告期', required: '边界包含上游运输时必填', rule: '运输活动须覆盖已定义边界；记录运输方式、里程、载重或运输量，并可追溯至台账或凭证。', example: '公路运输 · 312 km · 按材料批次归集' },
+  factor: { code: 'PCF-FACTOR-ELEC-001', definition: '将外购电力活动量转换为温室气体排放量所用的区域电网排放因子。', type: '数值 + 区域 + 版本 + 生效日期', unit: 'kgCO₂e / kWh', period: '按报告期适用的有效版本', required: '存在外购电力时必填', rule: '因子来源、区域、批准状态和有效期须覆盖报告期；替换版本后重算所有受影响字段。', example: '区域电网因子 · 报告引用 2022 版 · 待确认' },
+  certificate: { code: 'REC-COVERAGE-001', definition: '绿电凭证可匹配并用于抵扣的用电月份、数量及凭证主体关系。', type: '月份区间 + 电量 + 凭证编号', unit: '月、MWh', period: '按报告期逐月匹配', required: '申请绿电抵扣时必填', rule: '凭证期间须覆盖抵扣月份；凭证主体、用电主体、凭证数量与月度用电记录须一致。', example: '凭证覆盖 2026 年 1—8 月；报告期至 9 月' },
+};
+
 const fieldCategories = [
   { id: 'all', label: '全部数据', description: '按供应商、产品、能源、生产和碳核算对象查看字段；同一业务对象可关联多种来源。' },
   { id: 'supplier', label: '供应商数据', description: '供应商名称、统一社会信用代码、主体与工厂关系等；可来自 SRM 主数据 API，也可从报告中交叉核对。' },
@@ -92,7 +106,29 @@ const fieldCategories = [
 
 const evidenceToField = { api: 'production', 'factor-api': 'factor' };
 
-export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', readOnly = false } = {}) {
+function renderDataDictionary(field) {
+  if (!field) return '';
+  const standard = fieldStandards[field.id];
+  if (!standard) return '';
+  return `
+    <div class="data-dictionary-layer">
+      <button class="data-dictionary-backdrop" data-action="close-data-dictionary" aria-label="关闭数据标准字典"></button>
+      <section class="data-dictionary-dialog" role="dialog" aria-modal="true" aria-labelledby="data-dictionary-title">
+        <header class="data-dictionary-header"><div><span>DATA STANDARD DICTIONARY · V1.3</span><h2 id="data-dictionary-title">数据标准字典</h2><p>${field.label} · 标准编码 ${standard.code}</p></div><button type="button" class="data-dictionary-close" data-action="close-data-dictionary" aria-label="关闭">×</button></header>
+        <div class="data-dictionary-content">
+          <p class="data-dictionary-definition">${standard.definition}</p>
+          <dl class="data-dictionary-meta"><div><dt>数据类型</dt><dd>${standard.type}</dd></div><div><dt>计量单位</dt><dd>${standard.unit}</dd></div><div><dt>采集频率 / 期间</dt><dd>${standard.period}</dd></div><div><dt>必填要求</dt><dd>${standard.required}</dd></div></dl>
+          <section class="data-dictionary-rule"><h3>校验规则</h3><p>${standard.rule}</p></section>
+          <section class="data-dictionary-example"><h3>示例值</h3><p>${standard.example}</p></section>
+          <section class="data-dictionary-sources"><h3>字段来源与追溯</h3><p>当前字段可由不同来源提供或交叉核对。点击来源可查看原始页码、工作表或系统接口快照。</p><div>${field.sources.map((source) => `<button type="button" class="field-source-link" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${source.evidenceId}"><i class="source-type-label ${source.kind.toLowerCase()}">${source.kind}</i>${source.label}</button>`).join('')}</div></section>
+        </div>
+        <footer class="data-dictionary-footer"><span>模拟标准版本 · V1.3 · 更新于 2026-12-05</span><button type="button" class="button button-secondary" data-action="close-data-dictionary">关闭</button></footer>
+      </section>
+    </div>
+  `;
+}
+
+export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', dictionaryFieldId = '', readOnly = false } = {}) {
   const active = evidenceSources[activeEvidence] || evidenceSources.transport;
   const selectedField = activeFieldId || evidenceToField[activeEvidence] || activeEvidence.replace('-supplement', '');
   const isSupplement = activeEvidence.endsWith('-supplement');
@@ -111,6 +147,7 @@ export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldI
     const firstField = item.id === 'all' ? null : fields.find((field) => field.category === item.id);
     return `<button class="filter-chip ${item.id === category.id ? 'active' : ''}" data-action="select-data-category" data-category="${item.id}" data-first-field="${firstField?.id || ''}" data-first-evidence="${firstField?.sources[0].evidenceId || ''}" aria-current="${item.id === category.id ? 'true' : 'false'}">${item.label}<small>${count}</small></button>`;
   }).join('');
+  const dictionaryField = fields.find((field) => field.id === dictionaryFieldId);
   return `
     <div class="evidence-layout">
       <section class="document-preview" aria-label="供应商材料证据预览">
@@ -132,11 +169,12 @@ export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldI
         <div class="parsed-field-list">${displayedFields.map((field) => `
           <article class="parsed-field ${field.risk ? 'field-risk' : ''} ${field.id === selectedField ? 'active' : ''}" aria-current="${field.id === selectedField ? 'true' : 'false'}">
             <span class="parsed-field-main"><small>${field.label}</small><strong>${field.value}</strong><em>${fieldCategories.find((item) => item.id === field.category)?.label}</em><span class="field-source-links">${field.sources.map((source) => `<button class="field-source-link" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${source.evidenceId}"><i class="source-type-label ${source.kind.toLowerCase()}">${source.kind}</i>${source.label}</button>`).join('')}</span></span>
-            <span class="parsed-field-result"><b>${field.confidence}</b><small>${field.result}</small><button class="text-button" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}">查看字段依据 →</button></span>
+            <span class="parsed-field-result"><b>${field.confidence}</b><small>${field.result}</small><button class="text-button" data-action="open-data-dictionary" data-field-id="${field.id}">查看数据依据 →</button></span>
           </article>
         `).join('')}</div>
         <div class="field-boundary-note"><strong>核验边界</strong><small>AI 负责提取与定位；规则标记口径风险；异常成立与否由专家确认。</small></div>
       </section>
     </div>
+    ${renderDataDictionary(dictionaryField)}
   `;
 }

@@ -73,6 +73,25 @@ export function transitionDemo(state, action) {
       ];
       return { ...state, anomalies, reviewHistory };
     }
+    case 'SAVE_ANOMALY_DETAILS': {
+      const anomalies = state.anomalies.map((item) => (
+        item.id === action.id
+          ? {
+              ...item,
+              expertResolution: String(action.expertResolution || '').trim() || item.resolution,
+              expertNote: String(action.expertNote || '').trim(),
+              supplementFields: (action.supplementFields || [])
+                .map((field) => ({ name: String(field.name || '').trim(), value: String(field.value || '').trim() }))
+                .filter((field) => field.name && field.value),
+            }
+          : item
+      ));
+      const reviewHistory = [
+        ...state.reviewHistory,
+        event('expert-details-updated', action.id, '碳管理专家 · 李敏', '2026-12-06 15:28'),
+      ];
+      return { ...state, anomalies, reviewHistory };
+    }
     case 'REQUEST_SUPPLEMENT': {
       if (!state.anomalies.every((item) => item.status === 'confirmed')) return state;
       return {
@@ -83,7 +102,9 @@ export function transitionDemo(state, action) {
           deadline: '2026-12-12',
           closureConditions: state.anomalies.map((item) => ({
             id: item.id,
-            title: item.resolution,
+            title: item.expertResolution || item.resolution,
+            expertNote: item.expertNote || '',
+            supplementFields: item.supplementFields || [],
             status: 'pending',
           })),
         },

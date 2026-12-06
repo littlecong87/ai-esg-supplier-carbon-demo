@@ -46,6 +46,7 @@ const uiState = {
   selectedSupplier: 'supplier-huachen',
   activeEvidence: 'transport',
   reviewCase: 'supplier-huachen',
+  dictionaryFieldId: '',
 };
 
 function markSession() {
@@ -170,9 +171,75 @@ function renderCurrentRoute() {
   renderApp(root, route, state);
 }
 
+function markExpertEditorDirty(editor, message = '有未保存修改，请保存后再确认问题。') {
+  if (!editor) return;
+  editor.dataset.dirty = 'true';
+  const status = editor.querySelector('[data-editor-status]');
+  if (status) status.textContent = message;
+}
+
+document.addEventListener('input', (event) => {
+  const editor = event.target.closest('[data-anomaly-editor]');
+  if (editor) markExpertEditorDirty(editor);
+});
+
 document.addEventListener('click', (event) => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (!action) return;
+
+  if (action === 'open-data-dictionary') {
+    uiState.dictionaryFieldId = event.target.closest('[data-field-id]').dataset.fieldId;
+    renderCurrentRoute();
+    return;
+  }
+  if (action === 'close-data-dictionary') {
+    uiState.dictionaryFieldId = '';
+    renderCurrentRoute();
+    return;
+  }
+  if (action === 'add-anomaly-field') {
+    const editor = event.target.closest('[data-anomaly-editor]');
+    const row = document.createElement('div');
+    row.className = 'expert-field-row';
+    row.innerHTML = '<input type="text" data-extra-field-name aria-label="补充字段名称" placeholder="字段名称，例如：运输方式"><input type="text" data-extra-field-value aria-label="补充字段内容" placeholder="字段内容，例如：公路运输"><button type="button" class="text-button" data-action="remove-anomaly-field">移除</button>';
+    editor?.querySelector('.expert-field-rows')?.append(row);
+    markExpertEditorDirty(editor, '已新增字段，填写完成后保存。');
+    row.querySelector('input')?.focus();
+    return;
+  }
+  if (action === 'remove-anomaly-field') {
+    const editor = event.target.closest('[data-anomaly-editor]');
+    event.target.closest('.expert-field-row')?.remove();
+    markExpertEditorDirty(editor, '字段已移除，保存后生效。');
+    return;
+  }
+  if (action === 'save-anomaly-details') {
+    const editor = event.target.closest('[data-anomaly-editor]');
+    const supplementFields = [...(editor?.querySelectorAll('.expert-field-row') || [])].map((row) => ({
+      name: row.querySelector('[data-extra-field-name]')?.value || '',
+      value: row.querySelector('[data-extra-field-value]')?.value || '',
+    }));
+    applyAction({
+      type: 'SAVE_ANOMALY_DETAILS',
+      id: editor?.dataset.id,
+      expertResolution: editor?.querySelector('[data-expert-resolution]')?.value || '',
+      expertNote: editor?.querySelector('[data-expert-note]')?.value || '',
+      supplementFields,
+    });
+    return;
+  }
+  if (action === 'confirm-anomaly') {
+    const card = event.target.closest('.anomaly-card, .expert-issue-card');
+    const dirtyEditor = card?.querySelector('[data-anomaly-editor][data-dirty="true"]');
+    if (dirtyEditor) {
+      const details = dirtyEditor.closest('details');
+      if (details) details.open = true;
+      const status = dirtyEditor.querySelector('[data-editor-status]');
+      if (status) status.textContent = '请先保存编辑内容，再确认问题成立。';
+      dirtyEditor.querySelector('[data-expert-resolution]')?.focus();
+      return;
+    }
+  }
 
   if (action === 'start-tour') {
     markSession();
@@ -248,6 +315,7 @@ document.addEventListener('click', (event) => {
     const control = event.target.closest('[data-evidence]');
     uiState.activeEvidence = control.dataset.evidence;
     uiState.activeDataFieldId = control.dataset.fieldId;
+    uiState.dictionaryFieldId = '';
     renderCurrentRoute();
   }
   if (action === 'select-review-case') {
@@ -287,5 +355,11 @@ document.addEventListener('click', (event) => {
 window.addEventListener('hashchange', renderCurrentRoute);
 window.addEventListener('resize', scheduleGuidePopoverPosition);
 window.addEventListener('scroll', scheduleGuidePopoverPosition, { passive: true });
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && uiState.dictionaryFieldId) {
+    uiState.dictionaryFieldId = '';
+    renderCurrentRoute();
+  }
+});
 renderCurrentRoute();
 

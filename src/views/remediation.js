@@ -1,4 +1,5 @@
 import { demoData } from '../data/demo-data.js';
+import { escapeHtml, renderSupplementFields } from '../components/expert-anomaly-editor.js';
 
 export function renderRemediation(state = {}, { readOnly = false } = {}) {
   const status = state.supplement?.status || 'not-requested';
@@ -15,6 +16,7 @@ export function renderRemediation(state = {}, { readOnly = false } = {}) {
   const expertRecheckDone = status === 'verified' || allClosuresVerified;
   const auditTitles = {
     confirmed: '确认问题成立',
+    'expert-details-updated': '更新专家意见与补充字段',
     'supplement-requested': '发起供应商补件',
     'supplement-submitted': '供应商提交补充材料',
     'supplement-verified': '专家复验通过关闭条件',
@@ -48,7 +50,7 @@ export function renderRemediation(state = {}, { readOnly = false } = {}) {
         <article class="timeline-card remediation-timeline-card"><div class="card-title"><div><span>REMEDIATION TASK</span><h3>问题整改与复验过程</h3></div><span class="prototype-pill">模拟任务记录</span></div><div class="remediation-task-meta"><div><span>整改责任人</span><strong>${status === 'not-requested' ? '待确认异常后指派' : state.supplement.owner || '华辰新材 · 王晨'}</strong></div><div><span>整改截止</span><strong>${requested ? state.supplement.deadline || '2026-12-12' : '待生成任务'}</strong></div><div><span>提交方式</span><strong>供应商门户 / 文件上传 / API</strong></div></div><ol class="task-timeline remediation-timeline">${timeline.map((item) => `<li class="${item.done ? 'done' : item.current ? 'current' : ''}"><span>${item.title}</span><strong>${item.detail}</strong><small>${item.date}</small></li>`).join('')}</ol>${action}</article>
         <article class="impact-card remediation-impact-card"><span>同口径碳绩效与业务价值</span><h3>${released ? `${demoData.verifiedMetrics.historicalBaseline} → ${demoData.verifiedMetrics.carbonIntensity}` : '等待可信数据放行'}</h3><p>${demoData.verifiedMetrics.carbonUnit}</p><strong>${released ? '−9.9%' : '—'}</strong><small>${demoData.verifiedMetrics.baselineLabel}</small><div class="value-evidence-list"><div><span>核验工时</span><strong>${released ? '−54%' : '基线待采集'}</strong></div><div><span>采购采纳</span><strong>${state.procurementCitation?.accepted ? '已留痕' : '待业务引用'}</strong></div><div><span>整改关闭</span><strong>${released ? '100%' : `${verifiedCount} / ${conditions.length}`}</strong></div></div><div class="boundary-box"><strong>口径说明</strong><p>补件用于修正数据质量；绩效对比须采用相同产品、边界、功能单位和因子版本，避免把口径变化包装成减排。</p></div></article>
       </div>
-      <div class="remediation-detail-grid"><article class="closure-worklist"><div class="card-title"><div><span>CLOSURE CONDITIONS</span><h3>整改关闭条件</h3></div><span>${verifiedCount} / ${conditions.length} 已通过</span></div>${conditions.map((item) => `<div class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '专家复验通过' : submitted ? '供应商已提交 · 待复验' : requested ? '等待供应商补件' : '待确认后生成'}</span><strong>${item.title}</strong></div><span class="status ${item.status === 'verified' ? 'status-success' : item.status === 'submitted' ? 'status-warning' : requested ? 'status-warning' : 'status-neutral'}">${item.status === 'verified' ? '已关闭' : item.status === 'submitted' ? '待复验' : requested ? '待补件' : '未启动'}</span></div>`).join('')}</article><article class="remediation-audit"><div class="card-title"><div><span>AUDIT TRAIL</span><h3>处理记录</h3></div><span>${history.length} 条</span></div><ol class="event-list">${audit}</ol><a class="text-button" href="#/system/expert-review">查看专家复核记录 →</a></article></div>
+      <div class="remediation-detail-grid"><article class="closure-worklist"><div class="card-title"><div><span>CLOSURE CONDITIONS</span><h3>整改关闭条件</h3></div><span>${verifiedCount} / ${conditions.length} 已通过</span></div>${conditions.map((item) => `<div class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '专家复验通过' : submitted ? '供应商已提交 · 待复验' : requested ? '等待供应商补件' : '待确认后生成'}</span><strong>${escapeHtml(item.title)}</strong>${renderSupplementFields(item.supplementFields || [])}</div><span class="status ${item.status === 'verified' ? 'status-success' : item.status === 'submitted' ? 'status-warning' : requested ? 'status-warning' : 'status-neutral'}">${item.status === 'verified' ? '已关闭' : item.status === 'submitted' ? '待复验' : requested ? '待补件' : '未启动'}</span></div>`).join('')}</article><article class="remediation-audit"><div class="card-title"><div><span>AUDIT TRAIL</span><h3>处理记录</h3></div><span>${history.length} 条</span></div><ol class="event-list">${audit}</ol><a class="text-button" href="#/system/expert-review">查看专家复核记录 →</a></article></div>
     </section>
   `;
 }

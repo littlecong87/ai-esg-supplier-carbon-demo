@@ -2,6 +2,7 @@ import { demoData } from '../data/demo-data.js';
 import { renderAnomalyCard } from '../components/anomaly-card.js';
 import { renderEvidencePanel } from '../components/evidence-panel.js';
 import { renderIndicatorGovernance } from '../components/indicator-governance.js';
+import { escapeHtml, renderSupplementFields } from '../components/expert-anomaly-editor.js';
 import { renderTourControls } from '../components/tour-controls.js';
 import { getNextActionGuide } from '../domain/next-action-guide.js';
 
@@ -94,7 +95,7 @@ function stepOne(state, readOnly, _uiState, guide) {
 
 function stepTwo(state, readOnly, uiState = {}, guide) {
   const complete = state.completedSteps.includes(2);
-  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport', activeFieldId: uiState.activeDataFieldId, activeCategory: uiState.fieldCategory || 'all' })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
+  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport', activeFieldId: uiState.activeDataFieldId, activeCategory: uiState.fieldCategory || 'all', dictionaryFieldId: uiState.dictionaryFieldId })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
 }
 
 function stepThree(state, readOnly, _uiState, guide) {
@@ -119,7 +120,7 @@ function stepFour(state, readOnly, _uiState, guide) {
       </section>
       <section class="closure-list">
         ${(state.supplement.closureConditions.length ? state.supplement.closureConditions : demoData.anomalies.map((item) => ({ id: item.id, title: item.resolution, status: 'pending' }))).map((item) => `
-          <article class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '已通过' : item.status === 'submitted' ? '待复验' : '待补件'}</span><strong>${item.title}</strong></div>${!readOnly && item.status === 'submitted' ? `<button class="button button-secondary" data-action="verify-supplement" data-id="${item.id}"${focusAttr(guide, 'verify-supplement')}>专家确认</button>` : ''}</article>
+          <article class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '已通过' : item.status === 'submitted' ? '待复验' : '待补件'}</span><strong>${escapeHtml(item.title)}</strong>${renderSupplementFields(item.supplementFields || [])}</div>${!readOnly && item.status === 'submitted' ? `<button class="button button-secondary" data-action="verify-supplement" data-id="${item.id}"${focusAttr(guide, 'verify-supplement')}>专家确认</button>` : ''}</article>
         `).join('')}
       </section>
       <div class="action-bar"><div><strong>${state.metricsReleased ? '可信指标已放行' : '全部复验通过后才能放行指标'}</strong><span>AI 无权绕过专家审批</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="release-metrics"${focusAttr(guide, 'release-metrics')} ${allVerified && !state.metricsReleased ? '' : 'disabled'}>${state.metricsReleased ? '指标已放行' : '放行可信指标'}</button>`}</div>

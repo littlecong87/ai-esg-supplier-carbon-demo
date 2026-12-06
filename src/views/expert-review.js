@@ -1,5 +1,6 @@
 import { demoData } from '../data/demo-data.js';
 import { createInitialDemoState } from '../domain/demo-state.js';
+import { escapeHtml, renderExpertAnomalyEditor, renderSupplementFields } from '../components/expert-anomaly-editor.js';
 
 const reviewCases = [
   { id: 'supplier-huachen', name: '华辰新材', material: '高镍正极材料', period: '2026.01—09', assigned: '李敏', due: '今天 17:00', risk: '高风险', preview: '3 项规则异常 · 含边界与因子问题' },
@@ -27,8 +28,9 @@ function renderIssueCard(item, state, readOnly) {
       <div class="expert-issue-details">
         <div><span>AI 发现</span><p>${item.evidence}</p></div>
         <div><span>规则依据</span><p>${item.rule}</p></div>
-        <div><span>建议处理</span><p>${item.resolution}</p></div>
+        <div><span>${item.expertResolution ? '专家处理意见' : '建议处理'}</span><p>${escapeHtml(item.expertResolution || item.resolution)}</p></div>
       </div>
+      ${renderExpertAnomalyEditor(item, { editable: !readOnly && !confirmed && state.supplement?.status === 'not-requested' })}
       ${hasSupplement ? `<div class="supplement-evidence-note"><strong>供应商新提交证据</strong><p>${item.id === 'transport-missing' ? '已补充 1—9 月运输方式、里程和批次活动数据，并关联原报告边界。' : item.id === 'factor-expired' ? '已补交因子来源、适用区域、批准版本和影响字段重算记录。' : '已补交 9 月绿电凭证及对应月度用电抵扣关系。'}</p></div>` : ''}
       <div class="expert-evidence-link"><span>证据来源 · ${sourceName}</span><button class="text-button" data-action="open-evidence" data-evidence="${sourceId}">查看${hasSupplement ? '补件' : '原始'}证据 →</button></div>
       <div class="expert-issue-footer"><small>复核人：${confirmed ? '碳管理专家 · 李敏' : '待分配'} · ${resolved ? '复验记录已留存' : '决策前须查看原始依据'}</small>
@@ -50,6 +52,7 @@ function renderScenarioWork(selected, state, readOnly) {
   const history = state.reviewHistory || [];
   const historyTitles = {
     confirmed: '确认异常成立',
+    'expert-details-updated': '更新专家意见与补充字段',
     'supplement-requested': '创建供应商补件任务',
     'supplement-submitted': '供应商提交补充材料',
     'supplement-verified': '专家确认关闭条件满足',
@@ -68,7 +71,7 @@ function renderScenarioWork(selected, state, readOnly) {
         <div class="expert-action-bar"><div><strong>${allConfirmed ? '问题确认已完成' : `还有 ${open} 项异常待专家确认`}</strong><small>${allConfirmed ? '确认的问题将转化为供应商补件与整改条件。' : '请逐项查看证据、规则依据和建议处理后再确认。'}</small></div>${!readOnly ? `<button class="button button-primary" data-action="request-supplement" ${allConfirmed ? '' : 'disabled'}>确认完成并发起供应商补件</button>` : ''}</div>
       ` : state.supplement?.status === 'requested' ? `
         <div class="supplier-response-card"><span class="status status-warning">等待供应商响应</span><h3>补件任务已发送至华辰新材</h3><div class="response-grid"><div><small>责任人</small><strong>${state.supplement.owner || '华辰新材 · 王晨'}</strong></div><div><small>截止时间</small><strong>${state.supplement.deadline || '2026-12-12'}</strong></div><div><small>关闭条件</small><strong>${conditions.length} 项待提交依据</strong></div></div><p>供应商需补充运输活动数据、更新有效排放因子并补交匹配报告期的绿电凭证。提交后将进入专家复验。</p>${!readOnly ? '<button class="button button-secondary" data-action="complete-supplement">模拟供应商提交补充材料</button>' : ''}</div>
-        <div class="closure-list expert-closure-list">${conditions.map((item) => `<article class="closure-item pending"><div><span>供应商补件要求</span><strong>${item.title}</strong></div><span class="status status-warning">等待提交</span></article>`).join('')}</div>
+        <div class="closure-list expert-closure-list">${conditions.map((item) => `<article class="closure-item pending"><div><span>供应商补件要求</span><strong>${escapeHtml(item.title)}</strong>${renderSupplementFields(item.supplementFields || [])}</div><span class="status status-warning">等待提交</span></article>`).join('')}</div>
       ` : state.supplement?.status === 'submitted' ? `
         <div class="expert-task-heading"><div><span>SUPPLEMENT RE-CHECK</span><h3>补件复验与关闭判断</h3></div><span class="status status-warning">${conditions.filter((item) => item.status === 'verified').length} / ${conditions.length} 项已复验</span></div>
         <div class="expert-issue-list">${anomalies.map((item) => renderIssueCard(item, state, readOnly)).join('')}</div>
