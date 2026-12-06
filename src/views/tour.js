@@ -40,7 +40,7 @@ function stepOne(state, readOnly, _uiState, guide) {
 
 function stepTwo(state, readOnly, uiState = {}, guide) {
   const complete = state.completedSteps.includes(2);
-  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport', activeFieldId: uiState.activeDataFieldId, activeCategory: uiState.fieldCategory || 'all', dictionaryFieldId: uiState.dictionaryFieldId })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
+  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport', activeFieldId: uiState.activeDataFieldId, activeCategory: uiState.fieldCategory || 'all', dictionaryFieldId: uiState.dictionaryFieldId, fieldOverrides: uiState.fieldOverrides, editingFieldId: uiState.editingFieldId })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
 }
 
 function stepThree(state, readOnly, _uiState, guide) {

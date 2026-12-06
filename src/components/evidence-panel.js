@@ -1,3 +1,7 @@
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+}
+
 const evidenceSources = {
   identity: {
     kind: 'PDF', file: '产品碳足迹报告.pdf', location: '第 2 / 42 页 · 1.1 报告主体',
@@ -165,7 +169,7 @@ function renderDataDictionary(field) {
   `;
 }
 
-export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', dictionaryFieldId = '', readOnly = false } = {}) {
+export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', dictionaryFieldId = '', readOnly = false, fieldOverrides = {}, editingFieldId = '' } = {}) {
   const active = evidenceSources[activeEvidence] || evidenceSources.transport;
   const selectedField = activeFieldId || evidenceToField[activeEvidence] || activeEvidence.replace('-supplement', '');
   const isSupplement = activeEvidence.endsWith('-supplement');
@@ -178,7 +182,7 @@ export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldI
       certificate: { value: '已补交 2026 年 9 月凭证', confidence: '待复验', result: '供应商已补件', risk: false, sources: [{ kind: 'PDF', label: '9 月绿电凭证', evidenceId: 'certificate-supplement' }] },
     };
     return { ...field, ...updates[selectedField] };
-  });
+  }).map((field) => fieldOverrides[field.id] ? { ...field, value: fieldOverrides[field.id].value, manualOverride: fieldOverrides[field.id] } : field);
   const categoryTabs = fieldCategories.map((item) => {
     const count = item.id === 'all' ? fields.length : fields.filter((field) => field.category === item.id).length;
     const firstField = item.id === 'all' ? null : fields.find((field) => field.category === item.id);
@@ -203,16 +207,25 @@ export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldI
       </section>
       <section class="field-panel">
         <div class="panel-heading"><div><span class="status status-success">AI 已解析</span><h3>结构化字段与来源定位</h3></div><span>关键字段 28 / 30</span></div>
-        <p class="field-panel-intro">先按业务对象查看数据，再对每个字段核对来源格式、具体位置与规则结果。不同字段可来自 PDF、Excel 或 API，并保留交叉验证关系。</p>
+        <p class="field-panel-intro">点击字段卡片可定位左侧来源位置；识别率低于 95% 的字段会标记并建议人工复核。可手动修正字段值，系统保留原识别值、修正说明与来源记录。</p>
         <nav class="data-category-tabs" aria-label="字段业务分类">${categoryTabs}</nav>
         <p class="data-category-description">${category.description}</p>
-        <div class="parsed-field-list">${displayedFields.map((field) => `
-          <article class="parsed-field ${field.risk ? 'field-risk' : ''} ${field.id === selectedField ? 'active' : ''}" aria-current="${field.id === selectedField ? 'true' : 'false'}">
+        <div class="parsed-field-list">${displayedFields.map((field) => {
+          const lowConfidence = Number.parseFloat(field.confidence) < 95;
+          const isEditing = editingFieldId === field.id;
+          const confidenceClass = lowConfidence ? ' low-confidence' : '';
+          const manualOverride = field.manualOverride;
+          const aiOriginalValue = manualOverride?.aiOriginalValue ?? field.value;
+          return `
+          <article class="parsed-field ${field.risk ? 'field-risk' : ''}${confidenceClass} ${field.id === selectedField ? 'active' : ''}${isEditing ? ' editing' : ''}" aria-current="${field.id === selectedField ? 'true' : 'false'}">
             <button type="button" class="parsed-field-locator" data-action="select-field-card" data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}" aria-label="定位${field.label}在${field.sources[0].label}中的来源位置" title="点击定位左侧来源字段"></button>
-            <span class="parsed-field-main"><small>${field.label}</small><strong>${field.value}</strong><em>${fieldCategories.find((item) => item.id === field.category)?.label}</em><span class="field-source-links">${field.sources.map((source) => `<button class="field-source-link" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${source.evidenceId}"><i class="source-type-label ${source.kind.toLowerCase()}">${source.kind}</i>${source.label}</button>`).join('')}</span></span>
-            <span class="parsed-field-result"><b>${field.confidence}</b><small>${field.result}</small><button class="text-button" data-action="open-data-dictionary" data-field-id="${field.id}">查看数据依据 →</button></span>
+            <span class="parsed-field-main"><small>${field.label}</small><strong>${escapeHtml(field.value)}</strong><em>${fieldCategories.find((item) => item.id === field.category)?.label}</em><span class="field-source-links">${field.sources.map((source) => `<button class="field-source-link" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${source.evidenceId}"><i class="source-type-label ${source.kind.toLowerCase()}">${source.kind}</i>${source.label}</button>`).join('')}</span></span>
+            <span class="parsed-field-result"><b class="field-recognition-rate ${lowConfidence ? 'low' : ''}"><small>AI 识别率</small>${field.confidence}</b>${lowConfidence ? '<em class="field-low-confidence">低识别率 · 建议复核</em>' : ''}<small>${manualOverride ? '人工已修正' : field.result}</small><button class="text-button" data-action="open-data-dictionary" data-field-id="${field.id}">查看数据依据 →</button><button class="text-button field-edit-trigger" data-action="start-edit-field" data-field-id="${field.id}">${manualOverride ? '再次修改' : '手动修正'}</button></span>
+            ${manualOverride ? `<div class="field-manual-revision"><strong>人工修正留痕</strong><span>AI 原识别值：${escapeHtml(manualOverride.aiOriginalValue ?? manualOverride.priorValue)}</span><span>修正说明：${escapeHtml(manualOverride.reason)}</span><small>修改人：演示用户 · ${escapeHtml(new Date(manualOverride.updatedAt).toLocaleString('zh-CN'))}</small></div>` : ''}
+            ${isEditing ? `<form class="parsed-field-edit-form" data-field-editor data-field-id="${field.id}" data-ai-original-value="${escapeHtml(aiOriginalValue)}"><label class="expert-edit-label">修正字段值<input name="value" value="${escapeHtml(field.value)}" autocomplete="off" required></label><label class="expert-edit-label">修正说明<textarea name="reason" rows="2" placeholder="说明与原始依据的差异，以及本次修正原因" required></textarea></label><div class="field-edit-footer"><small>原始文件与 AI 识别率会保留，本次只修正结构化字段。</small><div><button type="button" class="button button-quiet" data-action="cancel-edit-field">取消</button><button type="submit" class="button button-primary">保存修正</button></div></div></form>` : ''}
           </article>
-        `).join('')}</div>
+        `;
+        }).join('')}</div>
         <div class="field-boundary-note"><strong>处理边界</strong><small>AI 负责提取与定位；规则标记风险并给出处理建议；人工判断是否补件、是否满足关闭条件，以及边界与因子是否适用。</small></div>
       </section>
     </div>

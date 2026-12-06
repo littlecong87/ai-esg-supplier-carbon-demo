@@ -43,12 +43,23 @@ function loadState() {
 
 let state = loadState();
 let hasSession = sessionStore.getItem('ai-esg-demo-session') === 'active';
+function loadFieldOverrides() {
+  try {
+    const saved = JSON.parse(sessionStore.getItem('ai-esg-field-overrides') || '{}');
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
 const uiState = {
   supplierFilter: '全部',
   selectedSupplier: 'supplier-huachen',
   activeEvidence: 'transport',
   reviewCase: 'supplier-huachen',
   dictionaryFieldId: '',
+  editingFieldId: '',
+  fieldOverrides: loadFieldOverrides(),
   selectedRemediationSupplier: 'supplier-huachen',
 };
 
@@ -198,6 +209,29 @@ document.addEventListener('input', (event) => {
   if (editor) markExpertEditorDirty(editor);
 });
 
+document.addEventListener('submit', (event) => {
+  const editor = event.target.closest('[data-field-editor]');
+  if (!editor) return;
+  event.preventDefault();
+  const fieldId = editor.dataset.fieldId;
+  const formData = new FormData(editor);
+  const value = String(formData.get('value') || '').trim();
+  const reason = String(formData.get('reason') || '').trim();
+  if (!value || !reason) return;
+  const previous = uiState.fieldOverrides[fieldId];
+  uiState.fieldOverrides[fieldId] = {
+    value,
+    reason,
+    aiOriginalValue: previous?.aiOriginalValue ?? editor.dataset.aiOriginalValue,
+    priorValue: previous?.value ?? editor.dataset.aiOriginalValue,
+    updatedAt: new Date().toISOString(),
+    reviewer: '演示用户',
+  };
+  sessionStore.setItem('ai-esg-field-overrides', JSON.stringify(uiState.fieldOverrides));
+  uiState.editingFieldId = '';
+  renderCurrentRoute();
+});
+
 document.addEventListener('click', (event) => {
   const action = event.target.closest('[data-action]')?.dataset.action;
   if (!action) return;
@@ -219,6 +253,17 @@ document.addEventListener('click', (event) => {
     uiState.dictionaryFieldId = '';
     renderCurrentRoute();
     scrollToLocatedEvidence();
+    return;
+  }
+  if (action === 'start-edit-field') {
+    uiState.editingFieldId = event.target.closest('[data-field-id]').dataset.fieldId;
+    renderCurrentRoute();
+    root.querySelector('[data-field-editor] [name="value"]')?.focus();
+    return;
+  }
+  if (action === 'cancel-edit-field') {
+    uiState.editingFieldId = '';
+    renderCurrentRoute();
     return;
   }
   if (action === 'select-remediation-supplier') {
