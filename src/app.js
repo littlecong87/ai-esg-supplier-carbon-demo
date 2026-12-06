@@ -15,6 +15,8 @@ try {
   nativeSessionStorage = null;
 }
 const sessionStore = createSafeSessionStore(nativeSessionStorage);
+let lastGuideTargetKey = null;
+let guidePositionFrame = null;
 
 function isValidStoredState(value) {
   return value
@@ -78,6 +80,70 @@ export function renderApp(target, route, currentState) {
     content,
     readOnlySnapshot: route.readOnlySnapshot,
     state: currentState,
+  });
+  updateGuidePopoverPosition({ revealTarget: true });
+}
+
+function updateGuidePopoverPosition({ revealTarget = false } = {}) {
+  const popover = root.querySelector('.next-action-guide');
+  const actionTarget = root.querySelector('[data-guide-focus="true"]');
+  if (!popover || !actionTarget) {
+    lastGuideTargetKey = null;
+    return;
+  }
+
+  const targetKey = `${actionTarget.dataset.action}:${actionTarget.dataset.id || actionTarget.dataset.step || ''}`;
+  if (revealTarget && targetKey !== lastGuideTargetKey) {
+    actionTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    lastGuideTargetKey = targetKey;
+  }
+
+  actionTarget.setAttribute('aria-describedby', 'next-action-guide');
+  if (guidePositionFrame !== null) window.cancelAnimationFrame(guidePositionFrame);
+  guidePositionFrame = window.requestAnimationFrame(() => {
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = window.innerHeight;
+    const padding = 16;
+    const gap = 18;
+    const anchor = actionTarget.getBoundingClientRect();
+    const panel = popover.getBoundingClientRect();
+    const width = panel.width;
+    const height = panel.height;
+    const centeredTop = anchor.top + (anchor.height - height) / 2;
+    const centeredLeft = anchor.left + (anchor.width - width) / 2;
+    const candidates = [
+      { placement: 'right', left: anchor.right + gap, top: centeredTop },
+      { placement: 'left', left: anchor.left - width - gap, top: centeredTop },
+      { placement: 'bottom', left: centeredLeft, top: anchor.bottom + gap },
+      { placement: 'top', left: centeredLeft, top: anchor.top - height - gap },
+    ];
+    const fits = ({ left, top }) => left >= padding
+      && top >= padding
+      && left + width <= viewportWidth - padding
+      && top + height <= viewportHeight - padding;
+    const overlapsAnchor = ({ left, top }) => left < anchor.right
+      && left + width > anchor.left
+      && top < anchor.bottom
+      && top + height > anchor.top;
+    const choice = candidates.find((candidate) => fits(candidate) && !overlapsAnchor(candidate))
+      || candidates.find(fits)
+      || candidates[0];
+    const left = Math.max(padding, Math.min(choice.left, viewportWidth - width - padding));
+    const top = Math.max(padding, Math.min(choice.top, viewportHeight - height - padding));
+
+    popover.dataset.placement = choice.placement;
+    popover.style.left = `${left}px`;
+    popover.style.top = `${top}px`;
+    popover.dataset.positioned = 'true';
+    guidePositionFrame = null;
+  });
+}
+
+function scheduleGuidePopoverPosition() {
+  if (guidePositionFrame !== null) window.cancelAnimationFrame(guidePositionFrame);
+  guidePositionFrame = window.requestAnimationFrame(() => {
+    guidePositionFrame = null;
+    updateGuidePopoverPosition();
   });
 }
 
@@ -168,5 +234,7 @@ document.addEventListener('click', (event) => {
 });
 
 window.addEventListener('hashchange', renderCurrentRoute);
+window.addEventListener('resize', scheduleGuidePopoverPosition);
+window.addEventListener('scroll', scheduleGuidePopoverPosition, { passive: true });
 renderCurrentRoute();
 

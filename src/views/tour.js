@@ -65,7 +65,7 @@ function focusAttr(guide, target) {
 
 function renderNextActionGuide(guide) {
   return `
-    <section class="next-action-guide ${guide.status}" aria-live="polite">
+    <section id="next-action-guide" class="next-action-guide ${guide.status}" role="note" aria-live="polite" aria-label="新手引导">
       <div class="next-action-marker" aria-hidden="true">→</div>
       <div>
         <span>下一步操作提示</span>
