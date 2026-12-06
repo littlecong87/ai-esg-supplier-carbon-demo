@@ -17,3 +17,14 @@ test('GitHub Pages workflow builds and deploys the verified dist directory', asy
   assert.match(workflow, /actions\/deploy-pages@/);
 });
 
+test('local file entry shows a visible fallback instead of a blank screen', async () => {
+  const index = await readFile(
+    new URL('../index.html', import.meta.url),
+    'utf8',
+  );
+
+  assert.match(index, /class="local-file-fallback"/);
+  assert.match(index, /请打开在线演示/);
+  assert.match(index, /https:\/\/littlecong87\.github\.io\/ai-esg-supplier-carbon-demo\//);
+});
+

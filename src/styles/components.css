@@ -360,3 +360,24 @@ button.table-row:hover, .table-row.selected { background: #f0faf7; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 
+.local-file-fallback {
+  min-height: 100vh;
+  width: min(calc(100% - 40px), 760px);
+  margin: 0 auto;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.local-file-fallback h1,
+.local-file-fallback p {
+  margin: 0;
+}
+
+.local-file-fallback p:not(.eyebrow) {
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+

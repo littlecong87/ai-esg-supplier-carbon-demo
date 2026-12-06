@@ -40,3 +40,10 @@ test('document metadata and dedicated 390px stylesheet are present', async () =>
   assert.match(responsive, /min-height:\s*44px/);
 });
 
+test('implementation plan is organized by three phases without week numbers', () => {
+  const copy = renderAbout();
+
+  assert.match(copy, /第一阶段.*第二阶段.*第三阶段/s);
+  assert.equal(/第.{0,3}周|\d+\s*周/.test(copy), false);
+});
+

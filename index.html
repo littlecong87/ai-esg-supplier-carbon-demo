@@ -16,7 +16,14 @@
   </head>
   <body>
     <a class="skip-link" href="#app">跳到主要内容</a>
-    <main id="app" tabindex="-1"></main>
+    <main id="app" tabindex="-1">
+      <section class="local-file-fallback" aria-labelledby="local-file-title">
+        <p class="eyebrow">AI + ESG PRODUCT DEMO</p>
+        <h1 id="local-file-title">本地文件模式无法启动交互演示</h1>
+        <p>浏览器会拦截通过 <code>file://</code> 加载的模块。请打开在线演示，即可正常体验完整流程。</p>
+        <a class="button button-primary" href="https://littlecong87.github.io/ai-esg-supplier-carbon-demo/">请打开在线演示</a>
+      </section>
+    </main>
     <script type="module" src="./src/app.js"></script>
   </body>
 </html>
