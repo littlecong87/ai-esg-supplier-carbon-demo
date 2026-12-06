@@ -41,7 +41,7 @@ test('step three organizes supplement scope before generating the supplier task'
   let state = completeStepsOneAndTwo();
   let guide = getNextActionGuide(3, state);
   assert.equal(guide.target, 'set-anomaly-supplement');
-  assert.match(guide.instruction, /勾选需补充事项/);
+  assert.match(guide.instruction, /勾选加入清单/);
   assert.match(guide.instruction, /取消勾选/);
 
   state = transitionDemo(state, { type: 'SET_SUPPLEMENT_SELECTION', id: state.anomalies[0].id, selected: true });
