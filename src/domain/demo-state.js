@@ -1,6 +1,7 @@
 import { demoData } from '../data/demo-data.js';
 
 const cloneAnomalies = () => demoData.anomalies.map((item) => ({ ...item, status: 'unresolved' }));
+const event = (action, anomalyId, reviewer, reviewedAt) => ({ action, anomalyId, reviewer, reviewedAt });
 
 export function createInitialDemoState() {
   return {
@@ -86,6 +87,7 @@ export function transitionDemo(state, action) {
             status: 'pending',
           })),
         },
+        reviewHistory: [...state.reviewHistory, event('supplement-requested', '3 项整改关闭条件', '碳管理专家 · 李敏', '2026-12-06 15:32')],
       };
     }
     case 'COMPLETE_SUPPLEMENT':
@@ -100,6 +102,7 @@ export function transitionDemo(state, action) {
             status: 'submitted',
           })),
         },
+        reviewHistory: [...state.reviewHistory, event('supplement-submitted', '补充材料包', '供应商联系人 · 王晨', '2026-12-07 10:15')],
       };
     case 'VERIFY_SUPPLEMENT': {
       if (state.supplement.status !== 'submitted') return state;
@@ -109,6 +112,7 @@ export function transitionDemo(state, action) {
       return {
         ...state,
         supplement: { ...state.supplement, closureConditions },
+        reviewHistory: [...state.reviewHistory, event('supplement-verified', action.id, '碳管理专家 · 李敏', '2026-12-08 14:10')],
       };
     }
     case 'RELEASE_METRICS': {
@@ -120,17 +124,19 @@ export function transitionDemo(state, action) {
         anomalies: state.anomalies.map((item) => ({ ...item, status: 'closed' })),
         supplement: { ...state.supplement, status: 'verified' },
         metricsReleased: true,
+        reviewHistory: [...state.reviewHistory, event('metrics-released', '可信指标集', '碳管理专家 · 李敏', '2026-12-08 16:00')],
       };
     }
     case 'CITE_IN_REVIEW':
-      if (!state.metricsReleased) return state;
+      if (!state.metricsReleased || state.procurementCitation.accepted) return state;
       return {
         ...withCompletedStep(state, 5),
         procurementCitation: {
           accepted: true,
           reviewer: '采购评审组',
-          citedAt: '2026-12-05 15:30',
+          citedAt: '2026-12-08 16:20',
         },
+        reviewHistory: [...state.reviewHistory, event('procurement-cited', '采购评审引用', '采购评审组', '2026-12-08 16:20')],
       };
     case 'EXIT_TOUR':
       return { ...state, inTour: false };

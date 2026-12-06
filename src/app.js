@@ -6,6 +6,7 @@ import { renderLanding } from './views/landing.js';
 import { renderTour } from './views/tour.js';
 import { renderAppShell, renderModulePlaceholder } from './components/app-shell.js';
 import { getModule } from './views/module-registry.js';
+import { demoData } from './data/demo-data.js';
 
 const root = document.querySelector('#app');
 let nativeSessionStorage = null;
@@ -196,11 +197,30 @@ document.addEventListener('click', (event) => {
     uiState.supplierFilter = event.target.closest('[data-filter]').dataset.filter;
     renderCurrentRoute();
   }
+  if (action === 'supplier-view') {
+    uiState.supplierView = event.target.closest('[data-view]').dataset.view;
+    renderCurrentRoute();
+  }
+  if (action === 'open-supplier-view') {
+    uiState.supplierView = event.target.closest('[data-view]').dataset.view;
+    uiState.supplierFilter = '全部';
+    navigate('system/suppliers');
+  }
   if (action === 'select-supplier') {
     uiState.selectedSupplier = event.target.closest('[data-id]').dataset.id;
     renderCurrentRoute();
   }
   if (action === 'open-validation') navigate('system/ai-validation');
+  if (action === 'open-expert-review') navigate('system/expert-review');
+  if (action === 'open-evidence') {
+    uiState.activeEvidence = event.target.closest('[data-evidence]').dataset.evidence;
+    navigate('system/ai-validation');
+  }
+  if (action === 'inspect-source') {
+    const record = demoData.sourceRecords.find((item) => item.id === event.target.closest('[data-id]').dataset.id);
+    if (record) uiState.activeEvidence = record.evidenceId;
+    navigate('system/ai-validation');
+  }
   if (action === 'select-evidence') {
     uiState.activeEvidence = event.target.closest('[data-evidence]').dataset.evidence;
     renderCurrentRoute();
