@@ -42,12 +42,12 @@ test('step three organizes supplement scope before generating the supplier task'
   let guide = getNextActionGuide(3, state);
   assert.equal(guide.target, 'add-anomaly-supplement');
   assert.match(guide.instruction, /“加入补件清单”/);
-  assert.match(guide.instruction, /剩余 3 项/);
+  assert.match(guide.instruction, /还剩 3 项/);
 
   state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: state.anomalies[0].id });
   guide = getNextActionGuide(3, state);
   assert.equal(guide.target, 'add-anomaly-supplement');
-  assert.match(guide.instruction, /剩余 2 项/);
+  assert.match(guide.instruction, /还剩 2 项/);
 
   for (const anomaly of state.anomalies.filter((item) => item.status === 'unresolved')) {
     state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: anomaly.id });
