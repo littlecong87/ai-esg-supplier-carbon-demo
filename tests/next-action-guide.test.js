@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createInitialDemoState, transitionDemo } from '../src/domain/demo-state.js';
+import { getNextActionGuide } from '../src/domain/next-action-guide.js';
+
+function completeStepsOneAndTwo() {
+  let state = createInitialDemoState();
+  state = transitionDemo(state, { type: 'COMPLETE_STEP_ACTION', step: 1 });
+  state = transitionDemo(state, { type: 'NEXT_STEP' });
+  state = transitionDemo(state, { type: 'COMPLETE_STEP_ACTION', step: 2 });
+  state = transitionDemo(state, { type: 'NEXT_STEP' });
+  return state;
+}
+
+function requestSupplement() {
+  let state = completeStepsOneAndTwo();
+  for (const anomaly of state.anomalies) {
+    state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: anomaly.id });
+  }
+  return transitionDemo(state, { type: 'REQUEST_SUPPLEMENT' });
+}
+
+test('steps one and two point to their required action, then to next step', () => {
+  let state = createInitialDemoState();
+  assert.equal(getNextActionGuide(1, state).target, 'complete-step');
+  assert.match(getNextActionGuide(1, state).instruction, /确认材料/);
+
+  state = transitionDemo(state, { type: 'COMPLETE_STEP_ACTION', step: 1 });
+  assert.equal(getNextActionGuide(1, state).target, 'tour-next');
+
+  state = transitionDemo(state, { type: 'NEXT_STEP' });
+  assert.equal(getNextActionGuide(2, state).target, 'complete-step');
+  state = transitionDemo(state, { type: 'COMPLETE_STEP_ACTION', step: 2 });
+  assert.equal(getNextActionGuide(2, state).target, 'tour-next');
+});
+
+test('step three reports remaining anomalies before generating supplement task', () => {
+  let state = completeStepsOneAndTwo();
+  let guide = getNextActionGuide(3, state);
+  assert.equal(guide.target, 'confirm-anomaly');
+  assert.match(guide.instruction, /剩余 3 项/);
+
+  state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: state.anomalies[0].id });
+  guide = getNextActionGuide(3, state);
+  assert.equal(guide.target, 'confirm-anomaly');
+  assert.match(guide.instruction, /剩余 2 项/);
+
+  for (const anomaly of state.anomalies.filter((item) => item.status === 'unresolved')) {
+    state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: anomaly.id });
+  }
+  assert.equal(getNextActionGuide(3, state).target, 'request-supplement');
+
+  state = transitionDemo(state, { type: 'REQUEST_SUPPLEMENT' });
+  assert.equal(getNextActionGuide(3, state).target, 'tour-next');
+});
+
+test('step four guides supplement, each expert verification, release, and advance', () => {
+  let state = requestSupplement();
+  assert.equal(getNextActionGuide(4, state).target, 'complete-supplement');
+
+  state = transitionDemo(state, { type: 'COMPLETE_SUPPLEMENT' });
+  let guide = getNextActionGuide(4, state);
+  assert.equal(guide.target, 'verify-supplement');
+  assert.match(guide.instruction, /剩余 3 项/);
+
+  state = transitionDemo(state, { type: 'VERIFY_SUPPLEMENT', id: state.supplement.closureConditions[0].id });
+  guide = getNextActionGuide(4, state);
+  assert.equal(guide.target, 'verify-supplement');
+  assert.match(guide.instruction, /剩余 2 项/);
+
+  for (const condition of state.supplement.closureConditions.filter((item) => item.status !== 'verified')) {
+    state = transitionDemo(state, { type: 'VERIFY_SUPPLEMENT', id: condition.id });
+  }
+  assert.equal(getNextActionGuide(4, state).target, 'release-metrics');
+
+  state = transitionDemo(state, { type: 'RELEASE_METRICS' });
+  assert.equal(getNextActionGuide(4, state).target, 'tour-next');
+});
+
+test('steps five and six guide procurement citation and final exploration', () => {
+  let state = requestSupplement();
+  state = transitionDemo(state, { type: 'COMPLETE_SUPPLEMENT' });
+  for (const condition of state.supplement.closureConditions) {
+    state = transitionDemo(state, { type: 'VERIFY_SUPPLEMENT', id: condition.id });
+  }
+  state = transitionDemo(state, { type: 'RELEASE_METRICS' });
+
+  assert.equal(getNextActionGuide(5, state).target, 'cite-in-review');
+  state = transitionDemo(state, { type: 'CITE_IN_REVIEW' });
+  assert.equal(getNextActionGuide(5, state).target, 'tour-next');
+
+  const finalGuide = getNextActionGuide(6, state);
+  assert.equal(finalGuide.target, 'explore-system');
+  assert.equal(finalGuide.status, 'complete');
+  assert.match(finalGuide.title, /完整链路已完成/);
+});
