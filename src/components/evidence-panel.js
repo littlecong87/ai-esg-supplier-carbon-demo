@@ -25,7 +25,7 @@ const evidenceSources = {
     kind: 'PDF', file: '产品碳足迹报告.pdf', location: '第 18 / 42 页 · 4.2 生命周期边界',
     title: '产品系统边界与上游运输', body: '本报告覆盖原料生产、厂内能源消耗及制造环节，报告期为 2026 年 1 月至 9 月。',
     highlight: '报告未提供上游运输活动数据；边界规则要求核对运输方式、里程与载重。',
-    cells: [['原料生产', '已覆盖'], ['厂内能源', '已覆盖'], ['上游运输', '数据待补充', ['transport']]],
+    cells: [['原料生产', '已覆盖'], ['厂内能源', '已覆盖'], ['上游运输', '数据待补充', ['transport']], ['运输方式', '报告未提供', ['unparsed-transport-mode']], ['运输里程与载重', '报告未提供', ['unparsed-transport-activity']]],
   },
   factor: {
     kind: 'PDF', file: '产品碳足迹报告.pdf', location: '第 24 / 42 页 · 5.3 排放因子',
@@ -85,6 +85,11 @@ const fields = [
   { id: 'certificate', category: 'energy', label: '绿电凭证与覆盖期间', value: '凭证覆盖 1—8 月', confidence: '95.3%', result: '需补充 9 月凭证', risk: true, sources: [{ kind: 'PDF', label: '绿电凭证 · 第 5 页', evidenceId: 'certificate' }, { kind: 'XLSX', label: '月度用电 · 9 月', evidenceId: 'energy' }] },
 ];
 
+const unparsedFields = [
+  { id: 'unparsed-transport-mode', category: 'carbon', label: '上游运输方式', value: '未识别', confidence: '—', result: '来源材料未提供', risk: true, parseStatus: 'unparsed', reason: '报告第 18 页说明上游运输活动数据未提供，无法识别运输方式。', suggestion: '请补充公路、铁路、水运或航空等运输方式，并关联材料批次。', sources: [{ kind: 'PDF', label: '碳足迹报告 · 第 18 页（缺失说明）', evidenceId: 'transport' }] },
+  { id: 'unparsed-transport-activity', category: 'carbon', label: '运输里程与载重', value: '未识别', confidence: '—', result: '来源材料未提供', risk: true, parseStatus: 'unparsed', reason: '当前报告未提供运输里程、载重或运输量明细，AI 无法提取活动数据。', suggestion: '请按运输批次补充里程与载重 / 运输量；如边界不包含上游运输，由专家记录边界判断依据。', sources: [{ kind: 'PDF', label: '碳足迹报告 · 第 18 页（缺失说明）', evidenceId: 'transport' }] },
+];
+
 const fieldStandards = {
   identity: {
     code: 'SUP-LEGAL-NAME-001',
@@ -130,6 +135,8 @@ const fieldStandards = {
   'natural-gas': { code: 'ACT-ENERGY-GAS-001', definition: '报告期内工厂用于生产活动的天然气消耗量。', type: '数值（小数）', unit: 'm³', period: '月度，归集至报告期', required: '按工厂能源结构适用时必填', rule: '需记录计量单位、月份和工厂；不同热值单位须依据规则换算并保留换算依据。', example: '86,200 m³ · 2026 年 1—9 月' },
   production: { code: 'ACT-PRODUCTION-001', definition: '报告期内与碳排放核算边界对应的合格产品产量，并保留生产批次关联。', type: '数值 + 批次数组', unit: '吨 / 批次', period: '按生产批次归集，按月汇总', required: '必填', rule: '产量须与功能单位、工厂、产品和报告期一致；批次合计应与 MES 汇总量匹配。', example: '48,300 吨 / 9 个批次' },
   transport: { code: 'PCF-ACT-TRANSPORT-001', definition: '生命周期边界内上游运输活动数据，用于核算原材料从来源地至工厂的运输排放。', type: '运输方式 + 距离 + 运输量', unit: '方式、km、t 或 t·km', period: '按运输批次或月度覆盖报告期', required: '边界包含上游运输时必填', rule: '运输活动须覆盖已定义边界；记录运输方式、里程、载重或运输量，并可追溯至台账或凭证。', example: '公路运输 · 312 km · 按材料批次归集' },
+  'unparsed-transport-mode': { code: 'PCF-TRANSPORT-MODE-001', definition: '原料从供应商生产地点到采购方工厂运输时采用的运输方式。', type: '枚举 / 多值（按运输段记录）', unit: '公路、铁路、水运、航空等', period: '按运输批次或报告期归集', required: '产品系统边界包含上游运输时必填', rule: '每条运输记录应关联材料批次、起讫地点和运输方式；多式联运应拆分运输段。', example: '批次 HC-NCM-2026-09 · 公路运输' },
+  'unparsed-transport-activity': { code: 'PCF-TRANSPORT-ACTIVITY-001', definition: '核算边界内运输距离及货物质量，用于形成吨公里等运输活动量。', type: '数值（距离）+ 数值（载重 / 运输量）', unit: 'km、t 或 t·km', period: '按运输批次覆盖报告期', required: '产品系统边界包含上游运输时必填', rule: '距离、载重或运输量须有单位和起讫地点，能追溯到运输台账、物流单据或系统记录。', example: '312 km · 18.5 t · 按批次归集' },
   factor: { code: 'PCF-FACTOR-ELEC-001', definition: '将外购电力活动量转换为温室气体排放量所用的区域电网排放因子。', type: '数值 + 区域 + 版本 + 生效日期', unit: 'kgCO₂e / kWh', period: '按报告期适用的有效版本', required: '存在外购电力时必填', rule: '因子来源、区域、批准状态和有效期须覆盖报告期；替换版本后重算所有受影响字段。', example: '区域电网因子 · 报告引用 2022 版 · 待人工复查' },
   certificate: { code: 'REC-COVERAGE-001', definition: '绿电凭证可匹配并用于抵扣的用电月份、数量及凭证主体关系。', type: '月份区间 + 电量 + 凭证编号', unit: '月、MWh', period: '按报告期逐月匹配', required: '申请绿电抵扣时必填', rule: '凭证期间须覆盖抵扣月份；凭证主体、用电主体、凭证数量与月度用电记录须一致。', example: '凭证覆盖 2026 年 1—8 月；报告期至 9 月' },
 };
@@ -169,12 +176,13 @@ function renderDataDictionary(field) {
   `;
 }
 
-export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', dictionaryFieldId = '', readOnly = false, fieldOverrides = {}, editingFieldId = '' } = {}) {
+export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', dictionaryFieldId = '', readOnly = false, fieldOverrides = {}, editingFieldId = '', fieldParseStatus = 'parsed' } = {}) {
   const active = evidenceSources[activeEvidence] || evidenceSources.transport;
   const selectedField = activeFieldId || evidenceToField[activeEvidence] || activeEvidence.replace('-supplement', '');
   const isSupplement = activeEvidence.endsWith('-supplement');
+  const sourceFields = fieldParseStatus === 'unparsed' ? unparsedFields : fields;
   const category = fieldCategories.find((item) => item.id === activeCategory) || fieldCategories[0];
-  const displayedFields = fields.filter((field) => activeCategory === 'all' || field.category === activeCategory).map((field) => {
+  const displayedFields = sourceFields.filter((field) => activeCategory === 'all' || field.category === activeCategory).map((field) => {
     if (!isSupplement || field.id !== selectedField) return field;
     const updates = {
       transport: { value: '运输数据已补充 · 312 km / 批次', confidence: '待复验', result: '供应商已补件', risk: false, sources: [{ kind: 'XLSX', label: '运输活动补充台账', evidenceId: 'transport-supplement' }] },
@@ -183,12 +191,16 @@ export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldI
     };
     return { ...field, ...updates[selectedField] };
   }).map((field) => fieldOverrides[field.id] ? { ...field, value: fieldOverrides[field.id].value, manualOverride: fieldOverrides[field.id] } : field);
-  const categoryTabs = fieldCategories.map((item) => {
-    const count = item.id === 'all' ? fields.length : fields.filter((field) => field.category === item.id).length;
-    const firstField = item.id === 'all' ? null : fields.find((field) => field.category === item.id);
+  const categoriesForStatus = fieldCategories.filter((item) => item.id === 'all' || sourceFields.some((field) => field.category === item.id));
+  const categoryTabs = categoriesForStatus.map((item) => {
+    const count = item.id === 'all' ? sourceFields.length : sourceFields.filter((field) => field.category === item.id).length;
+    const firstField = item.id === 'all' ? null : sourceFields.find((field) => field.category === item.id);
     return `<button class="filter-chip ${item.id === category.id ? 'active' : ''}" data-action="select-data-category" data-category="${item.id}" data-first-field="${firstField?.id || ''}" data-first-evidence="${firstField?.sources[0].evidenceId || ''}" aria-current="${item.id === category.id ? 'true' : 'false'}">${item.label}<small>${count}</small></button>`;
   }).join('');
-  const dictionaryField = fields.find((field) => field.id === dictionaryFieldId);
+  const dictionaryField = [...fields, ...unparsedFields].find((field) => field.id === dictionaryFieldId);
+  const categoryDescription = fieldParseStatus === 'unparsed' && category.id === 'all'
+    ? '以下字段未能从当前来源材料中提取；查看缺失依据后，可补充来源或由专家录入并说明。'
+    : category.description;
   return `
     <div class="evidence-layout">
       <section class="document-preview" aria-label="供应商材料证据预览">
@@ -200,29 +212,32 @@ export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldI
           <p class="evidence-highlight">${active.highlight}</p>
           <div class="doc-table">${active.cells.map(([label, value, fieldIds = []]) => {
             const located = fieldIds.includes(selectedField);
-            return `<div class="doc-table-row ${located ? 'evidence-target-active' : ''}" ${located ? 'data-evidence-target="true" tabindex="-1"' : ''}><span>${label}</span><strong>${value}</strong>${located ? `<small>已定位字段 · ${fields.find((field) => field.id === selectedField)?.label || ''}</small>` : ''}</div>`;
+            return `<div class="doc-table-row ${located ? 'evidence-target-active' : ''}" ${located ? 'data-evidence-target="true" tabindex="-1"' : ''}><span>${label}</span><strong>${value}</strong>${located ? `<small>已定位字段 · ${[...fields, ...unparsedFields].find((field) => field.id === selectedField)?.label || ''}</small>` : ''}</div>`;
           }).join('')}</div>
           <div class="source-provenance"><span>供应商：华辰新材</span><span>批次：${isSupplement ? 'HC-2026-09 补件包' : 'HC-2026-09-PCF'}</span><span>状态：${isSupplement ? '供应商新提交材料 · 待人工复查' : '原始依据保留，可回溯'}</span></div>
         </div>
       </section>
       <section class="field-panel">
-        <div class="panel-heading"><div><span class="status status-success">AI 已解析</span><h3>结构化字段与来源定位</h3></div><span>关键字段 28 / 30</span></div>
-        <p class="field-panel-intro">点击字段卡片可定位左侧来源位置；识别率低于 95% 的字段会标记并建议人工复核。可手动修正字段值，系统保留原识别值、修正说明与来源记录。</p>
+        <div class="panel-heading"><div class="field-panel-heading"><nav class="field-parse-status-tabs" aria-label="AI 解析状态" role="tablist"><button type="button" class="field-parse-tab ${fieldParseStatus === 'parsed' ? 'active parsed' : ''}" role="tab" aria-selected="${fieldParseStatus === 'parsed'}" data-action="select-field-parse-status" data-parse-status="parsed" data-first-field="${fields[0].id}" data-first-evidence="${fields[0].sources[0].evidenceId}">AI 已解析 <small>28</small></button><button type="button" class="field-parse-tab ${fieldParseStatus === 'unparsed' ? 'active unparsed' : ''}" role="tab" aria-selected="${fieldParseStatus === 'unparsed'}" data-action="select-field-parse-status" data-parse-status="unparsed" data-first-field="${unparsedFields[0].id}" data-first-evidence="${unparsedFields[0].sources[0].evidenceId}">AI 未解析 <small>2</small></button></nav><h3>结构化字段与来源定位</h3></div><span>${fieldParseStatus === 'parsed' ? '已解析字段 28 / 30' : '未解析字段 2 / 30'}</span></div>
+        <p class="field-panel-intro">${fieldParseStatus === 'parsed' ? '点击字段卡片可定位左侧来源位置；识别率低于 95% 的字段会标记并建议人工复核。可手动修正字段值，系统保留原识别值、修正说明与来源记录。' : '当前未解析的 2 项均为上游运输活动字段：报告说明未提供相关明细，因此 AI 无法提取。未解析不代表数值为 0，也不代表系统核验通过。'}</p>
+        ${fieldParseStatus === 'unparsed' ? '<div class="unparsed-field-summary"><strong>未解析原因</strong><span>报告第 18 页缺少运输方式、里程与载重 / 运输量；请补交运输台账，或由专家确认产品系统边界是否包含上游运输。</span></div>' : ''}
         <nav class="data-category-tabs" aria-label="字段业务分类">${categoryTabs}</nav>
-        <p class="data-category-description">${category.description}</p>
+        <p class="data-category-description">${categoryDescription}</p>
         <div class="parsed-field-list">${displayedFields.map((field) => {
           const lowConfidence = Number.parseFloat(field.confidence) < 95;
           const isEditing = editingFieldId === field.id;
           const confidenceClass = lowConfidence ? ' low-confidence' : '';
           const manualOverride = field.manualOverride;
           const aiOriginalValue = manualOverride?.aiOriginalValue ?? field.value;
+          const resolvedResult = manualOverride ? field.parseStatus === 'unparsed' ? '人工已补录 · 待复核' : '人工已修正' : field.result;
           return `
           <article class="parsed-field ${field.risk ? 'field-risk' : ''}${confidenceClass} ${field.id === selectedField ? 'active' : ''}${isEditing ? ' editing' : ''}" aria-current="${field.id === selectedField ? 'true' : 'false'}">
             <button type="button" class="parsed-field-locator" data-action="select-field-card" data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}" aria-label="定位${field.label}在${field.sources[0].label}中的来源位置" title="点击定位左侧来源字段"></button>
             <span class="parsed-field-main"><small>${field.label}</small><strong>${escapeHtml(field.value)}</strong><em>${fieldCategories.find((item) => item.id === field.category)?.label}</em><span class="field-source-links">${field.sources.map((source) => `<button class="field-source-link" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${source.evidenceId}"><i class="source-type-label ${source.kind.toLowerCase()}">${source.kind}</i>${source.label}</button>`).join('')}</span></span>
-            <span class="parsed-field-result"><b class="field-recognition-rate ${lowConfidence ? 'low' : ''}"><small>AI 识别率</small>${field.confidence}</b>${lowConfidence ? '<em class="field-low-confidence">低识别率 · 建议复核</em>' : ''}<small>${manualOverride ? '人工已修正' : field.result}</small><button class="text-button" data-action="open-data-dictionary" data-field-id="${field.id}">查看数据依据 →</button><button class="text-button field-edit-trigger" data-action="start-edit-field" data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}">${manualOverride ? '再次修改' : '手动修正'}</button></span>
-            ${manualOverride ? `<div class="field-manual-revision"><strong>人工修正留痕</strong><span>AI 原识别值：${escapeHtml(manualOverride.aiOriginalValue ?? manualOverride.priorValue)}</span><span>修正说明：${escapeHtml(manualOverride.reason)}</span><small>修改人：演示用户 · ${escapeHtml(new Date(manualOverride.updatedAt).toLocaleString('zh-CN'))}</small></div>` : ''}
-            ${isEditing ? `<form class="parsed-field-edit-form" data-field-editor data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}" data-ai-original-value="${escapeHtml(aiOriginalValue)}"><label class="expert-edit-label">修正字段值<input name="value" value="${escapeHtml(field.value)}" autocomplete="off" required></label><label class="expert-edit-label">修正说明<textarea name="reason" rows="2" placeholder="说明与原始依据的差异，以及本次修正原因" required></textarea></label><div class="field-edit-footer"><small>原始文件与 AI 识别率会保留，本次只修正结构化字段。</small><div><button type="button" class="button button-quiet" data-action="cancel-edit-field">取消</button><button type="submit" class="button button-primary">保存修正</button></div></div></form>` : ''}
+            <span class="parsed-field-result">${field.parseStatus === 'unparsed' ? '<em class="field-unparsed-tag">AI 未解析</em>' : `<b class="field-recognition-rate ${lowConfidence ? 'low' : ''}"><small>AI 识别率</small>${field.confidence}</b>${lowConfidence ? '<em class="field-low-confidence">低识别率 · 建议复核</em>' : ''}`}<small>${resolvedResult}</small><button class="text-button" data-action="open-data-dictionary" data-field-id="${field.id}">查看数据依据 →</button><button class="text-button field-edit-trigger" data-action="start-edit-field" data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}">${field.parseStatus === 'unparsed' ? '人工补录' : manualOverride ? '再次修改' : '手动修正'}</button></span>
+            ${field.parseStatus === 'unparsed' ? `<div class="field-unparsed-detail"><strong>未解析原因</strong><span>${field.reason}</span><strong>处理建议</strong><span>${field.suggestion}</span></div>` : ''}
+            ${manualOverride ? `<div class="field-manual-revision"><strong>${field.parseStatus === 'unparsed' ? '人工补录留痕' : '人工修正留痕'}</strong><span>${field.parseStatus === 'unparsed' ? 'AI 解析状态：未提取' : `AI 原识别值：${escapeHtml(manualOverride.aiOriginalValue ?? manualOverride.priorValue)}`}</span><span>修正说明：${escapeHtml(manualOverride.reason)}</span><small>修改人：演示用户 · ${escapeHtml(new Date(manualOverride.updatedAt).toLocaleString('zh-CN'))}</small></div>` : ''}
+            ${isEditing ? `<form class="parsed-field-edit-form" data-field-editor data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}" data-ai-original-value="${escapeHtml(aiOriginalValue)}"><label class="expert-edit-label">${field.parseStatus === 'unparsed' ? '补录字段值' : '修正字段值'}<input name="value" value="${escapeHtml(field.value)}" autocomplete="off" required></label><label class="expert-edit-label">${field.parseStatus === 'unparsed' ? '补充依据 / 录入说明' : '修正说明'}<textarea name="reason" rows="2" placeholder="${field.parseStatus === 'unparsed' ? '填写数据来源、报告期和批次依据' : '说明与原始依据的差异，以及本次修正原因'}" required></textarea></label><div class="field-edit-footer"><small>原始文件与 AI 识别状态会保留，本次只修改结构化字段。</small><div><button type="button" class="button button-quiet" data-action="cancel-edit-field">取消</button><button type="submit" class="button button-primary">${field.parseStatus === 'unparsed' ? '保存补录' : '保存修正'}</button></div></div></form>` : ''}
           </article>
         `;
         }).join('')}</div>

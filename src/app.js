@@ -57,6 +57,7 @@ const uiState = {
   selectedSupplier: 'supplier-huachen',
   activeEvidence: 'transport',
   reviewCase: 'supplier-huachen',
+  fieldParseStatus: 'parsed',
   dictionaryFieldId: '',
   editingFieldId: '',
   fieldOverrides: loadFieldOverrides(),
@@ -420,6 +421,18 @@ document.addEventListener('click', (event) => {
     }
     renderCurrentRoute();
     if (categoryControl.dataset.firstField) scrollToLocatedEvidence();
+  }
+  if (action === 'select-field-parse-status') {
+    const control = event.target.closest('[data-parse-status]');
+    uiState.fieldParseStatus = control.dataset.parseStatus;
+    uiState.fieldCategory = 'all';
+    uiState.activeDataFieldId = control.dataset.firstField;
+    uiState.activeEvidence = control.dataset.firstEvidence;
+    uiState.dictionaryFieldId = '';
+    uiState.editingFieldId = '';
+    renderCurrentRoute();
+    scrollToLocatedEvidence();
+    return;
   }
   if (action === 'select-field-source') {
     const control = event.target.closest('[data-evidence]');
