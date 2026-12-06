@@ -1,6 +1,7 @@
 import { demoData } from '../data/demo-data.js';
 import { renderAnomalyCard } from '../components/anomaly-card.js';
 import { renderEvidencePanel } from '../components/evidence-panel.js';
+import { renderIndicatorGovernance } from '../components/indicator-governance.js';
 import { renderTourControls } from '../components/tour-controls.js';
 import { getNextActionGuide } from '../domain/next-action-guide.js';
 
@@ -19,7 +20,7 @@ const guideCopy = [
   },
   {
     problem: '边界、因子和凭证期间不一致，可能让错误结果进入业务。',
-    action: '确定性规则逐项检查，并把高风险异常送专家确认。',
+    action: '规则逐项核对边界、因子和凭证期间；每项异常展示处理建议，由专家确认后再生成补件任务。',
     boundary: '规则提示风险，专家判断是否构成实际问题。',
     result: '形成可追踪的补件任务、责任人和关闭条件。',
   },
@@ -93,15 +94,16 @@ function stepOne(state, readOnly, _uiState, guide) {
 
 function stepTwo(state, readOnly, uiState = {}, guide) {
   const complete = state.completedSteps.includes(2);
-  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport' })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
+  return `${renderEvidencePanel({ readOnly, activeEvidence: uiState.activeEvidence || 'transport', activeFieldId: uiState.activeDataFieldId, activeCategory: uiState.fieldCategory || 'all' })}${readOnly ? '' : `<button class="button button-primary workspace-action" data-action="complete-step" data-step="2"${focusAttr(guide, 'complete-step')} ${complete ? 'disabled' : ''}>${complete ? '证据定位已查看' : '确认已查看 AI 证据定位'}</button>`}`;
 }
 
 function stepThree(state, readOnly, _uiState, guide) {
   const allConfirmed = state.anomalies.every((item) => item.status !== 'unresolved');
   const requested = state.supplement.status !== 'not-requested';
+  const confirmedCount = state.anomalies.filter((item) => item.status !== 'unresolved').length;
   return `
     <div class="anomaly-grid">${state.anomalies.map((item) => renderAnomalyCard(item, { interactive: !readOnly, focused: guide?.target === 'confirm-anomaly' })).join('')}</div>
-    <div class="action-bar"><div><strong>${state.anomalies.filter((item) => item.status !== 'unresolved').length} / 3 项已确认</strong><span>全部确认后生成一张补件任务</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="request-supplement"${focusAttr(guide, 'request-supplement')} ${allConfirmed && !requested ? '' : 'disabled'}>${requested ? '补件任务已生成' : '生成补件任务'}</button>`}</div>
+    <div class="action-bar"><div><strong>${confirmedCount} / 3 项已确认</strong><span>${allConfirmed ? '问题均已确认，可发起供应商补件任务。' : `先阅读每项处理建议并确认问题成立；还剩 ${state.anomalies.length - confirmedCount} 项。`}</span></div>${readOnly ? '' : `<button class="button button-primary" data-action="request-supplement"${focusAttr(guide, 'request-supplement')} ${allConfirmed && !requested ? '' : 'disabled'}>${requested ? '补件任务已生成' : '发起供应商补件任务'}</button>`}</div>
   `;
 }
 
@@ -132,6 +134,7 @@ function stepFive(state, readOnly, _uiState, guide) {
       <section class="supplier-scorecard">
         <div class="workspace-head"><div><p class="eyebrow">VERIFIED SUPPLIER METRICS</p><h3>华辰新材 · 采购评审参考</h3></div><span class="status status-success">专家已放行</span></div>
         <div class="metric-grid"><article><span>单位产品碳强度</span><strong>${metrics.carbonIntensity}</strong><small>${metrics.carbonUnit}</small></article><article><span>关键字段完整率</span><strong>${metrics.completeness}%</strong><small>已核验</small></article><article><span>证据可追溯率</span><strong>${metrics.traceability}%</strong><small>可回到原始材料</small></article></div>
+        ${renderIndicatorGovernance({ readOnly, released: true })}
         <div class="boundary-box"><strong>AI 与采购决策边界</strong><p>AI 不替代正式碳核算或专家审批；系统提供碳绩效和数据质量依据，采购权重、商业条款和最终供应商选择仍由采购负责人决定。</p></div>
       </section>
       <section class="citation-card ${state.procurementCitation.accepted ? 'accepted' : ''}">

@@ -212,17 +212,42 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'open-validation') navigate('system/ai-validation');
   if (action === 'open-expert-review') navigate('system/expert-review');
+  if (action === 'open-review-case') {
+    uiState.reviewCase = event.target.closest('[data-case-id]').dataset.caseId;
+    navigate('system/expert-review');
+  }
   if (action === 'open-evidence') {
     uiState.activeEvidence = event.target.closest('[data-evidence]').dataset.evidence;
+    uiState.activeDataFieldId = '';
+    uiState.fieldCategory = 'all';
     navigate('system/ai-validation');
   }
   if (action === 'inspect-source') {
     const record = demoData.sourceRecords.find((item) => item.id === event.target.closest('[data-id]').dataset.id);
     if (record) uiState.activeEvidence = record.evidenceId;
+    uiState.activeDataFieldId = '';
+    uiState.fieldCategory = 'all';
     navigate('system/ai-validation');
   }
   if (action === 'select-evidence') {
     uiState.activeEvidence = event.target.closest('[data-evidence]').dataset.evidence;
+    uiState.activeDataFieldId = '';
+    uiState.fieldCategory = 'all';
+    renderCurrentRoute();
+  }
+  if (action === 'select-data-category') {
+    const categoryControl = event.target.closest('[data-category]');
+    uiState.fieldCategory = categoryControl.dataset.category;
+    if (categoryControl.dataset.firstField) {
+      uiState.activeDataFieldId = categoryControl.dataset.firstField;
+      uiState.activeEvidence = categoryControl.dataset.firstEvidence;
+    }
+    renderCurrentRoute();
+  }
+  if (action === 'select-field-source') {
+    const control = event.target.closest('[data-evidence]');
+    uiState.activeEvidence = control.dataset.evidence;
+    uiState.activeDataFieldId = control.dataset.fieldId;
     renderCurrentRoute();
   }
   if (action === 'select-review-case') {

@@ -8,8 +8,9 @@ export function renderAnomalyCard(anomaly, { interactive = true, focused = false
         <div><dt>命中字段</dt><dd>${anomaly.field}</dd></div>
         <div><dt>证据位置</dt><dd>${anomaly.evidence}</dd></div>
         <div><dt>规则依据</dt><dd>${anomaly.rule}</dd></div>
+        <div class="anomaly-recommendation"><dt>建议处理</dt><dd>${anomaly.resolution}</dd></div>
       </dl>
-      ${interactive && !confirmed ? `<button class="button button-secondary" data-action="confirm-anomaly" data-id="${anomaly.id}"${focused ? ' data-guide-focus="true"' : ''}>确认问题</button>` : ''}
+      ${interactive && !confirmed ? `<div class="anomaly-card-action"><small>专家确认问题成立后，系统会按此建议生成补件关闭条件。</small><button class="button button-secondary" data-action="confirm-anomaly" data-id="${anomaly.id}"${focused ? ' data-guide-focus="true"' : ''}>确认问题成立</button></div>` : ''}
     </article>
   `;
 }

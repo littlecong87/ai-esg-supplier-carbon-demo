@@ -29,6 +29,12 @@ const evidenceSources = {
     highlight: '当前引用“区域电网 2022”版本，适用性与批准有效期需由专家确认。',
     cells: [['因子名称', '区域电网平均因子'], ['因子版本', '2022 版'], ['审批状态', '需确认当前有效版本']],
   },
+  'factor-api': {
+    kind: 'API', file: '排放因子主数据接口', location: '接口批次 EF-2026-1205-0310 · 因子版本目录',
+    title: '排放因子版本登记记录', body: '从碳因子主数据服务同步区域、电力类型、版本号、生效时间和维护记录。',
+    highlight: '接口目录显示当前批准版本为 2025 版；需专家确认其适用区域及报告期后再用于重算。',
+    cells: [['因子类别', '区域电网平均因子'], ['当前版本', '2025 版'], ['生效范围', '华东区域 · 需确认']],
+  },
   certificate: {
     kind: 'PDF', file: '绿电凭证.pdf', location: '第 5 / 8 页 · 凭证覆盖期间',
     title: '绿电凭证与报告期匹配', body: '凭证覆盖 2026 年 1 月至 8 月，报告期还包含 9 月用电。',
@@ -57,33 +63,54 @@ const evidenceSources = {
     kind: 'API', file: 'SRM / ERP / MES 数据接口', location: '同步批次 API-2026-1205-0910 · 1,240 条记录',
     title: '业务系统活动数据快照', body: '从 SRM、ERP 与 MES 模拟同步供应商、工厂、物料、批次、产量与能源活动数据。',
     highlight: '接口同步成功；系统记录提供业务活动依据，不自动替代碳核算证据或专家判断。',
-    cells: [['同步记录', '1,240 条'], ['物料批次', 'HC-NCM-2026-09'], ['字段映射', '供应商 / 工厂 / 产量']],
+    cells: [['同步记录', '1,240 条'], ['物料批次', 'HC-NCM-2026-09'], ['记录类别', '主体 / 产品 / 产量 / 能源']],
   },
 };
 
 const fields = [
-  ['identity', '供应商主体', '华辰新材（苏州）有限公司', '报告第 2 页', '99.2%', '匹配通过', false],
-  ['unit', '产品与功能单位', '高镍正极材料 / 每吨产品', '报告第 6 页', '98.6%', '规则通过', false],
-  ['energy', '月度能源活动数据', '购电 12,480 MWh', 'Excel 月度能耗表', '96.4%', '规则通过', false],
-  ['api', '工厂产量与批次', '48,300 吨 / 9 个批次', 'MES API 快照', '97.8%', '映射已同步', false],
-  ['transport', '核算边界 / 上游运输', '运输活动数据缺失', '报告第 18 页', '94.1%', '高风险待确认', true],
-  ['factor', '外购电力因子', '区域电网 2022 版', '报告第 24 页', '92.7%', '版本待确认', true],
-  ['certificate', '绿电凭证期间', '凭证覆盖 1—8 月', '凭证第 5 页', '95.3%', '期间待确认', true],
+  { id: 'identity', category: 'supplier', label: '供应商主体信息', value: '华辰新材（苏州）有限公司', confidence: '99.2%', result: '匹配通过', risk: false, sources: [{ kind: 'API', label: 'SRM 供应商主档', evidenceId: 'api' }, { kind: 'PDF', label: '碳足迹报告 · 第 2 页', evidenceId: 'identity' }] },
+  { id: 'credit-code', category: 'supplier', label: '统一社会信用代码', value: '91320500…4821', confidence: '99.0%', result: '主数据匹配', risk: false, sources: [{ kind: 'API', label: 'SRM 供应商主档', evidenceId: 'api' }, { kind: 'PDF', label: '碳足迹报告 · 第 2 页', evidenceId: 'identity' }] },
+  { id: 'factory', category: 'supplier', label: '生产工厂与归属关系', value: '苏州高新区 · HC-SZ-01', confidence: '97.6%', result: '工厂映射待抽查', risk: false, sources: [{ kind: 'API', label: 'ERP 工厂主数据', evidenceId: 'api' }, { kind: 'PDF', label: '报告主体 · 第 2 页', evidenceId: 'identity' }] },
+  { id: 'product-code', category: 'product', label: '产品系列与材料编码', value: 'NCM 高镍系列 · HM-NCM-01', confidence: '98.4%', result: '主数据匹配', risk: false, sources: [{ kind: 'API', label: 'SRM 产品主档', evidenceId: 'api' }, { kind: 'PDF', label: '碳足迹报告 · 第 6 页', evidenceId: 'unit' }] },
+  { id: 'unit', category: 'product', label: '产品与功能单位', value: '高镍正极材料 / 每吨产品', confidence: '98.6%', result: '规则通过', risk: false, sources: [{ kind: 'PDF', label: '碳足迹报告 · 第 6 页', evidenceId: 'unit' }, { kind: 'API', label: 'SRM 产品主档', evidenceId: 'api' }] },
+  { id: 'energy', category: 'energy', label: '月度电力与能源活动', value: '购电 12,480 MWh', confidence: '96.4%', result: '规则通过', risk: false, sources: [{ kind: 'XLSX', label: '能源台账 · 2—187 行', evidenceId: 'energy' }, { kind: 'API', label: 'ERP 能源汇总', evidenceId: 'api' }] },
+  { id: 'natural-gas', category: 'energy', label: '天然气消耗', value: '86,200 m³', confidence: '95.8%', result: '计量单位已识别', risk: false, sources: [{ kind: 'XLSX', label: '能源台账 · 燃气列', evidenceId: 'energy' }, { kind: 'API', label: 'ERP 能源汇总', evidenceId: 'api' }] },
+  { id: 'production', category: 'production', label: '工厂产量与生产批次', value: '48,300 吨 / 9 个批次', confidence: '97.8%', result: '映射已同步', risk: false, sources: [{ kind: 'API', label: 'MES 生产批次快照', evidenceId: 'api' }, { kind: 'PDF', label: '碳足迹报告 · 第 6 页', evidenceId: 'unit' }] },
+  { id: 'transport', category: 'carbon', label: '核算边界 / 上游运输', value: '运输活动数据缺失', confidence: '94.1%', result: '高风险待确认', risk: true, sources: [{ kind: 'PDF', label: '碳足迹报告 · 第 18 页', evidenceId: 'transport' }] },
+  { id: 'factor', category: 'carbon', label: '外购电力排放因子', value: '区域电网 2022 版', confidence: '92.7%', result: '版本待确认', risk: true, sources: [{ kind: 'PDF', label: '碳足迹报告 · 第 24 页', evidenceId: 'factor' }, { kind: 'API', label: '因子主数据版本', evidenceId: 'factor-api' }] },
+  { id: 'certificate', category: 'energy', label: '绿电凭证与覆盖期间', value: '凭证覆盖 1—8 月', confidence: '95.3%', result: '期间待确认', risk: true, sources: [{ kind: 'PDF', label: '绿电凭证 · 第 5 页', evidenceId: 'certificate' }, { kind: 'XLSX', label: '月度用电 · 9 月', evidenceId: 'energy' }] },
 ];
 
-export function renderEvidencePanel({ activeEvidence = 'transport', readOnly = false } = {}) {
+const fieldCategories = [
+  { id: 'all', label: '全部数据', description: '按供应商、产品、能源、生产和碳核算对象查看字段；同一业务对象可关联多种来源。' },
+  { id: 'supplier', label: '供应商数据', description: '供应商名称、统一社会信用代码、主体与工厂关系等；可来自 SRM 主数据 API，也可从报告中交叉核对。' },
+  { id: 'product', label: '产品数据', description: '产品类别、型号和功能单位等；可从产品主数据 API 读取，并与碳足迹报告中的产品定义核对。' },
+  { id: 'energy', label: '电力与能源', description: '购电、燃料活动量及绿电凭证；能源台账常来自 Excel，凭证来自 PDF，期间也可与系统用电记录核对。' },
+  { id: 'production', label: '生产与批次', description: '工厂产量、生产批次和报告期关联；通常来自 MES / ERP API，并与报告口径匹配。' },
+  { id: 'carbon', label: '碳核算与边界', description: '生命周期边界、运输活动和排放因子版本；核算材料来自 PDF，缺项或版本风险需专家确认。' },
+];
+
+const evidenceToField = { api: 'production', 'factor-api': 'factor' };
+
+export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', readOnly = false } = {}) {
   const active = evidenceSources[activeEvidence] || evidenceSources.transport;
-  const selectedField = activeEvidence.replace('-supplement', '');
+  const selectedField = activeFieldId || evidenceToField[activeEvidence] || activeEvidence.replace('-supplement', '');
   const isSupplement = activeEvidence.endsWith('-supplement');
-  const displayedFields = isSupplement ? fields.map((field) => {
-    if (field[0] !== selectedField) return field;
+  const category = fieldCategories.find((item) => item.id === activeCategory) || fieldCategories[0];
+  const displayedFields = fields.filter((field) => activeCategory === 'all' || field.category === activeCategory).map((field) => {
+    if (!isSupplement || field.id !== selectedField) return field;
     const updates = {
-      transport: ['transport', '核算边界 / 上游运输', '运输数据已补充 · 312 km / 批次', '运输活动补充台账.xlsx', '待复验', '供应商已补件', false],
-      factor: ['factor', '外购电力因子', '区域电网批准版本 · 2025 版', '电力因子备案说明.pdf', '待复验', '供应商已补件', false],
-      certificate: ['certificate', '绿电凭证期间', '已补交 2026 年 9 月凭证', '绿电凭证-2026-09.pdf', '待复验', '供应商已补件', false],
+      transport: { value: '运输数据已补充 · 312 km / 批次', confidence: '待复验', result: '供应商已补件', risk: false, sources: [{ kind: 'XLSX', label: '运输活动补充台账', evidenceId: 'transport-supplement' }] },
+      factor: { value: '区域电网批准版本 · 2025 版', confidence: '待复验', result: '供应商已补件', risk: false, sources: [{ kind: 'PDF', label: '电力因子备案说明', evidenceId: 'factor-supplement' }] },
+      certificate: { value: '已补交 2026 年 9 月凭证', confidence: '待复验', result: '供应商已补件', risk: false, sources: [{ kind: 'PDF', label: '9 月绿电凭证', evidenceId: 'certificate-supplement' }] },
     };
-    return updates[selectedField] || field;
-  }) : fields;
+    return { ...field, ...updates[selectedField] };
+  });
+  const categoryTabs = fieldCategories.map((item) => {
+    const count = item.id === 'all' ? fields.length : fields.filter((field) => field.category === item.id).length;
+    const firstField = item.id === 'all' ? null : fields.find((field) => field.category === item.id);
+    return `<button class="filter-chip ${item.id === category.id ? 'active' : ''}" data-action="select-data-category" data-category="${item.id}" data-first-field="${firstField?.id || ''}" data-first-evidence="${firstField?.sources[0].evidenceId || ''}" aria-current="${item.id === category.id ? 'true' : 'false'}">${item.label}<small>${count}</small></button>`;
+  }).join('');
   return `
     <div class="evidence-layout">
       <section class="document-preview" aria-label="供应商材料证据预览">
@@ -99,12 +126,14 @@ export function renderEvidencePanel({ activeEvidence = 'transport', readOnly = f
       </section>
       <section class="field-panel">
         <div class="panel-heading"><div><span class="status status-success">AI 已解析</span><h3>结构化字段与来源定位</h3></div><span>关键字段 28 / 30</span></div>
-        <p class="field-panel-intro">选择字段查看原始文件、系统记录、定位位置和规则判断。AI 提取结果仍需按风险等级由专家确认。</p>
-        <div class="parsed-field-list">${displayedFields.map(([id, label, value, source, confidence, result, risk]) => `
-          <button class="parsed-field ${risk ? 'field-risk' : ''} ${id === selectedField ? 'active' : ''}" data-action="select-evidence" data-evidence="${id}" aria-current="${id === selectedField ? 'true' : 'false'}">
-            <span class="parsed-field-main"><small>${label}</small><strong>${value}</strong><em>${source}</em></span>
-            <span class="parsed-field-result"><b>${confidence}</b><small>${result}</small></span>
-          </button>
+        <p class="field-panel-intro">先按业务对象查看数据，再对每个字段核对来源格式、具体位置与规则结果。不同字段可来自 PDF、Excel 或 API，并保留交叉验证关系。</p>
+        <nav class="data-category-tabs" aria-label="字段业务分类">${categoryTabs}</nav>
+        <p class="data-category-description">${category.description}</p>
+        <div class="parsed-field-list">${displayedFields.map((field) => `
+          <article class="parsed-field ${field.risk ? 'field-risk' : ''} ${field.id === selectedField ? 'active' : ''}" aria-current="${field.id === selectedField ? 'true' : 'false'}">
+            <span class="parsed-field-main"><small>${field.label}</small><strong>${field.value}</strong><em>${fieldCategories.find((item) => item.id === field.category)?.label}</em><span class="field-source-links">${field.sources.map((source) => `<button class="field-source-link" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${source.evidenceId}"><i class="source-type-label ${source.kind.toLowerCase()}">${source.kind}</i>${source.label}</button>`).join('')}</span></span>
+            <span class="parsed-field-result"><b>${field.confidence}</b><small>${field.result}</small><button class="text-button" data-action="select-field-source" data-field-id="${field.id}" data-evidence="${field.sources[0].evidenceId}">查看字段依据 →</button></span>
+          </article>
         `).join('')}</div>
         <div class="field-boundary-note"><strong>核验边界</strong><small>AI 负责提取与定位；规则标记口径风险；异常成立与否由专家确认。</small></div>
       </section>

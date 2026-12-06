@@ -3,9 +3,9 @@ import { createInitialDemoState } from '../domain/demo-state.js';
 
 const reviewCases = [
   { id: 'supplier-huachen', name: '华辰新材', material: '高镍正极材料', period: '2026.01—09', assigned: '李敏', due: '今天 17:00', risk: '高风险', preview: '3 项规则异常 · 含边界与因子问题' },
-  { id: 'supplier-jingyuan', name: '净源材料', material: '隔膜', period: '2026 年度', assigned: '周越', due: '明天 12:00', risk: '中风险', preview: '2 项来源口径待复核' },
-  { id: 'supplier-anheng', name: '安恒能源', material: '电解液', period: '2026 年度', assigned: '李敏', due: '2 天后', risk: '中风险', preview: '1 项绿电凭证待补件' },
-  { id: 'supplier-yuantuo', name: '远拓矿业', material: '锂盐', period: '2026 年度', assigned: '陈立', due: '今天 16:00', risk: '高风险', preview: '4 项异常 · 供应商边界需复核' },
+  { id: 'supplier-jingyuan', name: '净源材料', material: '隔膜', period: '2026 年度', assigned: '周越', due: '明天 12:00', risk: '中风险', preview: '2 项来源口径待复核', recommendation: '先核对采购物料编码、供应商报告期和碳足迹功能单位；字段匹配后，再由专家确认上游数据边界。' },
+  { id: 'supplier-anheng', name: '安恒能源', material: '电解液', period: '2026 年度', assigned: '李敏', due: '2 天后', risk: '中风险', preview: '1 项绿电凭证待补件', recommendation: '向供应商补交覆盖完整报告期的绿电凭证及月度用电清单，按月份核对凭证数量与实际抵扣电量。' },
+  { id: 'supplier-yuantuo', name: '远拓矿业', material: '锂盐', period: '2026 年度', assigned: '陈立', due: '今天 16:00', risk: '高风险', preview: '4 项异常 · 供应商边界需复核', recommendation: '优先核查矿区到加工厂的核算边界；补充矿区产量、能源活动与上游运输台账，并在来源可追溯后再评估是否放行。' },
 ];
 
 function renderIssueCard(item, state, readOnly) {
@@ -82,7 +82,7 @@ function renderScenarioWork(selected, state, readOnly) {
 }
 
 function renderOtherCase(selected) {
-  return `<div class="review-case review-case-overview"><div class="review-case-head"><div><span>组合复核队列 · ${selected.period}</span><h2>${selected.name} · ${selected.material}</h2></div><span class="status ${selected.risk === '高风险' ? 'status-danger' : 'status-warning'}">${selected.risk}</span></div><div class="review-context-grid"><div><span>问题摘要</span><strong>${selected.preview}</strong></div><div><span>当前负责人</span><strong>${selected.assigned}</strong></div><div><span>目标处理时间</span><strong>${selected.due}</strong></div><div><span>下一步</span><strong>打开供应商数据工作台查看批次</strong></div></div><div class="review-placeholder-details"><h3>待复核内容摘要</h3><ul><li>核对供应商报告期、工厂和材料主数据是否一致</li><li>查看活动数据来源、凭证和因子适用性</li><li>逐项记录专家决定与供应商补充要求</li></ul><span class="prototype-pill">该供应商当前仅提供概览；完整可操作链路：华辰新材</span></div><a class="button button-secondary" href="#/system/suppliers">查看供应商数据总览</a></div>`;
+  return `<div class="review-case review-case-overview"><div class="review-case-head"><div><span>组合复核队列 · ${selected.period}</span><h2>${selected.name} · ${selected.material}</h2></div><span class="status ${selected.risk === '高风险' ? 'status-danger' : 'status-warning'}">${selected.risk}</span></div><div class="review-context-grid"><div><span>问题摘要</span><strong>${selected.preview}</strong></div><div><span>当前负责人</span><strong>${selected.assigned}</strong></div><div><span>目标处理时间</span><strong>${selected.due}</strong></div><div><span>下一步</span><strong>${selected.risk === '中风险' ? '按建议补件或完成口径复核' : '先核查高风险边界与活动数据'}</strong></div></div><article class="review-recommendation"><span>建议处理</span><p>${selected.recommendation}</p><small>处理后保留提交材料、来源位置、责任人和复核结论。</small></article><div class="review-placeholder-details"><h3>处理记录要求</h3><ul><li>补件时记录责任人、截止时间和逐项关闭条件</li><li>确认时关联原始材料或业务系统数据来源</li><li>指标未完成专家复核前，不进入碳绩效排序</li></ul><span class="prototype-pill">该供应商展示处理建议；完整可操作链路：华辰新材</span></div><a class="button button-secondary" href="#/system/suppliers">查看供应商数据总览</a></div>`;
 }
 
 export function renderExpertReview(state = {}, { uiState = {}, readOnly = false } = {}) {
