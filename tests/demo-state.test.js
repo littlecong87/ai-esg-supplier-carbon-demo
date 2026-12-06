@@ -37,10 +37,10 @@ test('previous step changes the viewed step without undoing business actions', (
   assert.equal(previous.completedSteps.includes(1), true);
 });
 
-test('supplement and expert verification gate metric release', () => {
+test('supplement, AI precheck, and human verification gate metric release', () => {
   let state = createInitialDemoState();
   for (const anomaly of state.anomalies) {
-    state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: anomaly.id });
+    state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: anomaly.id });
   }
   state = transitionDemo(state, { type: 'REQUEST_SUPPLEMENT' });
 
@@ -48,11 +48,13 @@ test('supplement and expert verification gate metric release', () => {
   assert.equal(state.supplement.closureConditions.length, 3);
 
   state = transitionDemo(state, { type: 'COMPLETE_SUPPLEMENT' });
+  assert.equal(state.supplement.aiPrecheck.status, 'completed');
   assert.equal(transitionDemo(state, { type: 'RELEASE_METRICS' }).metricsReleased, false);
 
   for (const condition of state.supplement.closureConditions) {
     state = transitionDemo(state, { type: 'VERIFY_SUPPLEMENT', id: condition.id });
   }
+  state = transitionDemo(state, { type: 'RUN_FORMAL_CALCULATION' });
   state = transitionDemo(state, { type: 'RELEASE_METRICS' });
 
   assert.equal(state.metricsReleased, true);
@@ -82,18 +84,19 @@ test('transitions do not mutate their input and reset returns a fresh initial st
   assert.deepEqual(transitionDemo(changed, { type: 'RESET_DEMO' }), createInitialDemoState());
 });
 
-test('anomaly confirmation records an auditable review event', () => {
+test('adding an anomaly to the supplement list records an auditable event', () => {
   const initial = createInitialDemoState();
   const reviewed = transitionDemo(initial, {
-    type: 'CONFIRM_ANOMALY',
+    type: 'ADD_TO_SUPPLEMENT',
     id: 'transport-missing',
   });
 
   assert.equal(reviewed.reviewHistory.length, 1);
   assert.deepEqual(reviewed.reviewHistory[0], {
-    anomalyId: 'transport-missing',
-    action: 'confirmed',
     reviewer: '碳管理专家 · 李敏',
+    action: 'added-to-supplement',
+    anomalyId: 'transport-missing',
+    reviewedAt: '2026-12-06 15:28',
   });
 });
 

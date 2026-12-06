@@ -16,7 +16,7 @@ function completeStepsOneAndTwo() {
 function requestSupplement() {
   let state = completeStepsOneAndTwo();
   for (const anomaly of state.anomalies) {
-    state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: anomaly.id });
+    state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: anomaly.id });
   }
   return transitionDemo(state, { type: 'REQUEST_SUPPLEMENT' });
 }
@@ -37,20 +37,20 @@ test('steps one and two point to their required action, then to next step', () =
   assert.equal(getNextActionGuide(2, state).target, 'tour-next');
 });
 
-test('step three reports remaining anomalies before generating supplement task', () => {
+test('step three organizes supplement scope before generating the supplier task', () => {
   let state = completeStepsOneAndTwo();
   let guide = getNextActionGuide(3, state);
-  assert.equal(guide.target, 'confirm-anomaly');
-  assert.match(guide.instruction, /“确认问题”/);
+  assert.equal(guide.target, 'add-anomaly-supplement');
+  assert.match(guide.instruction, /“加入补件清单”/);
   assert.match(guide.instruction, /剩余 3 项/);
 
-  state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: state.anomalies[0].id });
+  state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: state.anomalies[0].id });
   guide = getNextActionGuide(3, state);
-  assert.equal(guide.target, 'confirm-anomaly');
+  assert.equal(guide.target, 'add-anomaly-supplement');
   assert.match(guide.instruction, /剩余 2 项/);
 
   for (const anomaly of state.anomalies.filter((item) => item.status === 'unresolved')) {
-    state = transitionDemo(state, { type: 'CONFIRM_ANOMALY', id: anomaly.id });
+    state = transitionDemo(state, { type: 'ADD_TO_SUPPLEMENT', id: anomaly.id });
   }
   assert.equal(getNextActionGuide(3, state).target, 'request-supplement');
 
@@ -58,11 +58,12 @@ test('step three reports remaining anomalies before generating supplement task',
   assert.equal(getNextActionGuide(3, state).target, 'tour-next');
 });
 
-test('step four guides supplement, each expert verification, release, and advance', () => {
+test('step four guides supplier submission, AI precheck, human review, calculation, and release', () => {
   let state = requestSupplement();
   assert.equal(getNextActionGuide(4, state).target, 'complete-supplement');
 
   state = transitionDemo(state, { type: 'COMPLETE_SUPPLEMENT' });
+  assert.equal(state.supplement.aiPrecheck.status, 'completed');
   let guide = getNextActionGuide(4, state);
   assert.equal(guide.target, 'verify-supplement');
   assert.match(guide.instruction, /剩余 3 项/);
@@ -75,6 +76,9 @@ test('step four guides supplement, each expert verification, release, and advanc
   for (const condition of state.supplement.closureConditions.filter((item) => item.status !== 'verified')) {
     state = transitionDemo(state, { type: 'VERIFY_SUPPLEMENT', id: condition.id });
   }
+  assert.equal(getNextActionGuide(4, state).target, 'run-formal-calculation');
+
+  state = transitionDemo(state, { type: 'RUN_FORMAL_CALCULATION' });
   assert.equal(getNextActionGuide(4, state).target, 'release-metrics');
 
   state = transitionDemo(state, { type: 'RELEASE_METRICS' });
@@ -87,6 +91,7 @@ test('steps five and six guide procurement citation and final exploration', () =
   for (const condition of state.supplement.closureConditions) {
     state = transitionDemo(state, { type: 'VERIFY_SUPPLEMENT', id: condition.id });
   }
+  state = transitionDemo(state, { type: 'RUN_FORMAL_CALCULATION' });
   state = transitionDemo(state, { type: 'RELEASE_METRICS' });
 
   assert.equal(getNextActionGuide(5, state).target, 'cite-in-review');
