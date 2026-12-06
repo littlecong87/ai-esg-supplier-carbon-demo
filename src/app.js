@@ -65,15 +65,20 @@ function applyAction(action) {
   state = transitionDemo(state, action);
   saveState();
   renderCurrentRoute();
+  if (uiState.remediationDrawerOpen) root.querySelector('.remediation-drawer-close')?.focus();
 }
 
 export function renderApp(target, route, currentState) {
   if (route.name === 'landing') {
+    uiState.remediationDrawerOpen = false;
     target.innerHTML = renderLanding();
     document.body.className = 'landing-page';
     return;
   }
 
+  if (route.name !== 'system' || route.module !== 'remediation') {
+    uiState.remediationDrawerOpen = false;
+  }
   document.body.className = 'product-page';
   const module = route.name === 'system' ? route.module : ['suppliers', 'ai-validation', 'ai-validation', 'expert-review', 'procurement', 'remediation'][route.step - 1];
   const displayState = route.readOnlySnapshot ? createReadOnlySnapshot(route.step || 1) : currentState;
@@ -86,6 +91,7 @@ export function renderApp(target, route, currentState) {
     readOnlySnapshot: route.readOnlySnapshot,
     state: currentState,
   });
+  document.body.classList.toggle('has-remediation-drawer', Boolean(target.querySelector('.remediation-drawer-layer')));
   updateGuidePopoverPosition({ revealTarget: true });
 }
 
@@ -200,6 +206,21 @@ document.addEventListener('click', (event) => {
     renderCurrentRoute();
     return;
   }
+  if (action === 'select-remediation-supplier') {
+    uiState.selectedRemediationSupplier = event.target.closest('[data-id]').dataset.id;
+    uiState.remediationDrawerOpen = true;
+    renderCurrentRoute();
+    root.querySelector('.remediation-drawer-close')?.focus();
+    return;
+  }
+  if (action === 'close-remediation-drawer') {
+    const supplierId = uiState.selectedRemediationSupplier;
+    uiState.remediationDrawerOpen = false;
+    renderCurrentRoute();
+    [...root.querySelectorAll('[data-action="select-remediation-supplier"]')]
+      .find((button) => button.dataset.id === supplierId)?.focus();
+    return;
+  }
   if (action === 'add-anomaly-field') {
     const editor = event.target.closest('[data-anomaly-editor]');
     const row = document.createElement('div');
@@ -295,10 +316,6 @@ document.addEventListener('click', (event) => {
     uiState.reviewCase = event.target.closest('[data-case-id]').dataset.caseId;
     navigate('system/expert-review');
   }
-  if (action === 'select-remediation-supplier') {
-    uiState.selectedRemediationSupplier = event.target.closest('[data-id]').dataset.id;
-    renderCurrentRoute();
-  }
   if (action === 'open-tracked-supplier') {
     uiState.selectedSupplier = event.target.closest('[data-id]').dataset.id;
     uiState.supplierView = 'overview';
@@ -386,6 +403,29 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && uiState.dictionaryFieldId) {
     uiState.dictionaryFieldId = '';
     renderCurrentRoute();
+    return;
+  }
+  if (event.key === 'Escape' && uiState.remediationDrawerOpen) {
+    const supplierId = uiState.selectedRemediationSupplier;
+    uiState.remediationDrawerOpen = false;
+    renderCurrentRoute();
+    [...root.querySelectorAll('[data-action="select-remediation-supplier"]')]
+      .find((button) => button.dataset.id === supplierId)?.focus();
+    return;
+  }
+  if (event.key === 'Tab' && uiState.remediationDrawerOpen) {
+    const drawer = root.querySelector('.remediation-tracking-drawer');
+    const focusable = [...(drawer?.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])') || [])];
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 });
 renderCurrentRoute();

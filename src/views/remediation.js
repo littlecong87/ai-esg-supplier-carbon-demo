@@ -2,6 +2,23 @@ import { demoData } from '../data/demo-data.js';
 import { escapeHtml, renderSupplementFields } from '../components/expert-anomaly-editor.js';
 import { getSupplierRemediationTracking, renderSupplierTrackingDetail, renderSupplierTrackingOverview } from '../components/supplier-remediation-tracking.js';
 
+function renderTrackingDrawer(row, content) {
+  if (!row || !content) return '';
+  const period = row.id === 'supplier-huachen' ? '2026 年 1—9 月' : '2026 年度';
+  return `
+    <div class="remediation-drawer-layer">
+      <button type="button" class="remediation-drawer-backdrop" data-action="close-remediation-drawer" aria-label="关闭供应商追踪详情"></button>
+      <aside class="remediation-tracking-drawer" id="remediation-tracking-drawer" role="dialog" aria-modal="true" aria-labelledby="remediation-tracking-title" tabindex="-1">
+        <header class="remediation-drawer-header">
+          <div><span>SUPPLIER TRACKING DETAIL</span><h2 id="remediation-tracking-title">${escapeHtml(row.name)} · ${escapeHtml(row.material)}</h2><p>报告期：${period} · 最近更新：${escapeHtml(row.updated)}</p></div>
+          <div class="remediation-drawer-header-actions"><b class="tracking-status tracking-status-${row.category}">${escapeHtml(row.status)}</b><button type="button" class="remediation-drawer-close" data-action="close-remediation-drawer" aria-label="关闭追踪详情">×</button></div>
+        </header>
+        <div class="remediation-drawer-content">${content}</div>
+      </aside>
+    </div>
+  `;
+}
+
 export function renderRemediation(state = {}, { readOnly = false, uiState = {} } = {}) {
   const status = state.supplement?.status || 'not-requested';
   const requested = status !== 'not-requested';
@@ -56,11 +73,15 @@ export function renderRemediation(state = {}, { readOnly = false, uiState = {} }
     </div>
     <div class="remediation-detail-grid"><article class="closure-worklist"><div class="card-title"><div><span>CLOSURE CONDITIONS</span><h3>整改关闭条件</h3></div><span>${verifiedCount} / ${conditions.length} 已通过</span></div>${conditions.map((item) => `<div class="closure-item ${item.status}"><div><span>${item.status === 'verified' ? '人工复查通过' : submitted ? 'AI 自动核验完成 · 待人工复查' : requested ? '等待供应商补件' : '补件范围整理后生成'}</span><strong>${escapeHtml(item.title)}</strong>${renderSupplementFields(item.supplementFields || [])}</div><span class="status ${item.status === 'verified' ? 'status-success' : item.status === 'submitted' ? 'status-warning' : requested ? 'status-warning' : 'status-neutral'}">${item.status === 'verified' ? '已关闭' : item.status === 'submitted' ? '待人工复查' : requested ? '待补件' : '未启动'}</span></div>`).join('')}</article><article class="remediation-audit"><div class="card-title"><div><span>AUDIT TRAIL</span><h3>处理记录</h3></div><span>${history.length} 条</span></div><ol class="event-list">${audit}</ol><a class="text-button" href="#/system/expert-review">查看专家复核记录 →</a></article></div>
   `;
+  const drawerOpen = Boolean(uiState.remediationDrawerOpen) && !readOnly;
+  const trackingDetail = selectedSupplier.id === 'supplier-huachen'
+    ? scenarioDetail
+    : renderSupplierTrackingDetail(selectedSupplier, { readOnly });
   return `
     <section class="system-view remediation-view">
       <div class="view-heading"><div><p class="eyebrow">REMEDIATION & VALUE</p><h1>整改与价值追踪</h1><p>先看供应商整改全局，再按供应商追踪责任人、期限、证据、复验和业务应用。</p></div><span class="status ${trackingRows.filter((item) => item.category === 'released').length ? 'status-success' : 'status-warning'}">${trackingRows.filter((item) => item.category === 'released').length} / ${trackingRows.length} 家指标已放行</span></div>
-      ${renderSupplierTrackingOverview(trackingRows, selectedSupplier.id, readOnly)}
-      ${selectedSupplier.id === 'supplier-huachen' ? scenarioDetail : renderSupplierTrackingDetail(selectedSupplier, { readOnly })}
+      ${renderSupplierTrackingOverview(trackingRows, selectedSupplier.id, readOnly, drawerOpen)}
+      ${drawerOpen ? renderTrackingDrawer(selectedSupplier, trackingDetail) : ''}
     </section>
   `;
 }

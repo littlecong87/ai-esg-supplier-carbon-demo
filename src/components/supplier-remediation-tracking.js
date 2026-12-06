@@ -47,7 +47,7 @@ export function getSupplierRemediationTracking(state = {}) {
   });
 }
 
-export function renderSupplierTrackingOverview(rows, selectedId, readOnly = false) {
+export function renderSupplierTrackingOverview(rows, selectedId, readOnly = false, drawerOpen = false) {
   const released = rows.filter((row) => row.category === 'released').length;
   const supplierAction = rows.filter((row) => ['supplier', 'rectifying'].includes(row.category)).length;
   const expertPending = rows.filter((row) => ['review', 'risk'].includes(row.category)).length;
@@ -64,7 +64,7 @@ export function renderSupplierTrackingOverview(rows, selectedId, readOnly = fals
         <div class="supplier-tracking-heading"><div><span>SUPPLIER REMEDIATION PORTFOLIO</span><h2>供应商整改追踪</h2><p>查看每家供应商的风险与补件阶段、关闭进度、当前责任人、整改期限和下一步动作。</p></div><span class="prototype-pill">组合模拟数据 · 华辰新材随演示更新</span></div>
         <div class="supplier-tracking-table-wrap"><div class="supplier-tracking-table" role="table" aria-label="各供应商整改追踪情况">
           <div class="supplier-tracking-row tracking-table-head" role="row"><span>供应商 / 材料</span><span>当前状态 / 阶段</span><span>处理进度</span><span>责任人与期限</span><span>最近更新</span><span>操作</span></div>
-          ${rows.map((row) => `<div class="supplier-tracking-row ${row.id === selectedId ? 'selected' : ''}" role="row"><span class="tracking-supplier"><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.material)} · ${row.id === 'supplier-huachen' ? '2026.01—09' : '2026 年度'}</small></span><span><b class="tracking-status tracking-status-${row.category}">${escapeHtml(row.status)}</b><small>${escapeHtml(row.stage)}</small></span><span class="tracking-progress"><strong>${escapeHtml(row.progress)}</strong><span><i style="width:${Math.max(0, Math.min(100, Math.round((row.closed / Math.max(1, row.total)) * 100)))}%"></i></span></span><span><strong>${escapeHtml(row.owner)}</strong><small>截止：${escapeHtml(row.deadline)}</small></span><span class="tracking-updated">${escapeHtml(row.updated)}</span><span><button class="text-button" data-action="select-remediation-supplier" data-id="${row.id}" aria-pressed="${row.id === selectedId}" ${readOnly ? 'disabled' : ''}>查看追踪 →</button></span></div>`).join('')}
+          ${rows.map((row) => `<div class="supplier-tracking-row ${drawerOpen && row.id === selectedId ? 'selected' : ''}" role="row"><span class="tracking-supplier"><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.material)} · ${row.id === 'supplier-huachen' ? '2026.01—09' : '2026 年度'}</small></span><span><b class="tracking-status tracking-status-${row.category}">${escapeHtml(row.status)}</b><small>${escapeHtml(row.stage)}</small></span><span class="tracking-progress"><strong>${escapeHtml(row.progress)}</strong><span><i style="width:${Math.max(0, Math.min(100, Math.round((row.closed / Math.max(1, row.total)) * 100)))}%"></i></span></span><span><strong>${escapeHtml(row.owner)}</strong><small>截止：${escapeHtml(row.deadline)}</small></span><span class="tracking-updated">${escapeHtml(row.updated)}</span><span><button class="text-button" data-action="select-remediation-supplier" data-id="${row.id}" aria-haspopup="dialog" aria-expanded="${drawerOpen && row.id === selectedId}" ${readOnly ? 'disabled' : ''}>查看追踪 →</button></span></div>`).join('')}
         </div></div>
         <p class="supplier-tracking-footnote">除华辰新材演示批次外，其余供应商进度为组合模拟样例；正式应用中由供应商门户、专家复核记录和整改任务状态实时汇总。</p>
       </section>
@@ -83,7 +83,6 @@ export function renderSupplierTrackingDetail(row, { readOnly = false } = {}) {
           : row.stage.includes('供应商补件') ? 2 : 1;
   return `
     <section class="tracked-supplier-detail">
-      <div class="tracked-supplier-head"><div><span>SUPPLIER DETAIL · ${escapeHtml(row.id.toUpperCase())}</span><h2>${escapeHtml(row.name)} · ${escapeHtml(row.material)}</h2><p>报告期：2026 年度 · 最近更新：${escapeHtml(row.updated)}</p></div><b class="tracking-status tracking-status-${row.category}">${escapeHtml(row.status)}</b></div>
       <div class="tracked-supplier-facts"><article><span>异常与问题</span><strong>${escapeHtml(row.issue)}</strong></article><article><span>当前责任人</span><strong>${escapeHtml(row.owner)}</strong></article><article><span>目标处理时间</span><strong>${escapeHtml(row.deadline)}</strong></article><article><span>处理进度</span><strong>${escapeHtml(row.progress)}</strong></article></div>
       <ol class="supplier-remediation-stages">${stages.map((label, index) => `<li class="${index < currentStage ? 'done' : index === currentStage && currentStage < stages.length ? 'current' : ''}"><span>${index + 1}</span><small>${label}</small></li>`).join('')}</ol>
       <div class="tracked-supplier-next"><span>下一步处理建议</span><p>${escapeHtml(row.next)}</p><small>数据来源：${escapeHtml(row.sources)} · 责任人、截止时间和处理状态均保留在追踪记录中。</small></div>
