@@ -788,6 +788,13 @@ button.indicator-source-chip:hover { border-color: var(--blue-600); background: 
 .released-indicator-option-main strong { color: var(--navy-900); font-size: .7rem; }
 .released-indicator-option-main small, .released-indicator-option-main em { color: var(--ink-500); font-size: .61rem; font-style: normal; line-height: 1.4; }
 .released-indicator-option > .status { padding: 4px 7px; font-size: .59rem; }
+.indicator-selection-confirm, .indicator-selection-feedback { margin: 10px 0 13px; padding: 11px 13px; border: 1px solid #c8e8df; border-radius: 9px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f1faf7; }
+.indicator-selection-feedback { border-color: #91d7c5; background: #eaf8f3; }
+.indicator-selection-confirm > span, .indicator-selection-feedback > span { display: grid; gap: 3px; }
+.indicator-selection-confirm strong, .indicator-selection-feedback strong { color: var(--navy-900); font-size: .72rem; }
+.indicator-selection-confirm small, .indicator-selection-feedback small { color: var(--ink-500); font-size: .63rem; }
+.indicator-selection-confirm button, .indicator-selection-feedback button { flex: 0 0 auto; padding: 7px 11px; font-size: .68rem; }
+.indicator-selection-confirm button:disabled, .indicator-selection-feedback button:disabled { cursor: default; opacity: .55; }
 .selected-indicators-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .selected-indicator-card { min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfd; display: grid; align-content: start; gap: 5px; }
 .selected-indicator-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; }
@@ -1019,7 +1026,7 @@ body.has-remediation-drawer { overflow: hidden; }
   .verification-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .anomaly-card-top-actions .supplement-selection { width: 100%; }
   .selected-indicators-grid { grid-template-columns: 1fr; }
-  .default-indicator-note, .released-indicator-library-heading { align-items: flex-start; flex-direction: column; }
+  .default-indicator-note, .released-indicator-library-heading, .indicator-selection-confirm, .indicator-selection-feedback { align-items: flex-start; flex-direction: column; }
   .prototype-scope-note { grid-template-columns: 1fr; gap: 4px; }
 }
 

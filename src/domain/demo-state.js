@@ -246,6 +246,7 @@ export function transitionDemo(state, action) {
           ...state.procurementIndicatorSelection,
           mode: action.mode,
           selectedIds,
+          confirmed: false,
           librarySelectedIds: state.procurementIndicatorSelection?.librarySelectedIds ?? (state.procurementIndicatorSelection?.mode === 'library' ? state.procurementIndicatorSelection.selectedIds : []),
         },
       };
@@ -262,15 +263,25 @@ export function transitionDemo(state, action) {
         : [...current.selectedIds, action.id];
       return {
         ...state,
-        procurementIndicatorSelection: { ...current, mode: 'library', selectedIds, librarySelectedIds: selectedIds },
+        procurementIndicatorSelection: { ...current, mode: 'library', selectedIds, librarySelectedIds: selectedIds, confirmed: false },
       };
+    }
+    case 'CONFIRM_PROCUREMENT_INDICATORS': {
+      const selection = state.procurementIndicatorSelection;
+      if (state.procurementCitation.accepted || selection?.mode !== 'library' || !selection.selectedIds?.length) return state;
+      return { ...state, procurementIndicatorSelection: { ...selection, confirmed: true } };
+    }
+    case 'EDIT_PROCUREMENT_INDICATORS': {
+      if (state.procurementCitation.accepted || !state.procurementIndicatorSelection) return state;
+      return { ...state, procurementIndicatorSelection: { ...state.procurementIndicatorSelection, confirmed: false } };
     }
     case 'CITE_IN_REVIEW': {
       const selection = state.procurementIndicatorSelection || {
         mode: 'default',
         selectedIds: defaultProcurementIndicatorIds,
       };
-      if (!state.metricsReleased || state.procurementCitation.accepted || !selection.selectedIds.length) return state;
+      if (!state.metricsReleased || state.procurementCitation.accepted || !selection.selectedIds.length
+        || (selection.mode === 'library' && !selection.confirmed)) return state;
       return {
         ...withCompletedStep(state, 5),
         procurementCitation: {

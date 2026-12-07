@@ -516,6 +516,14 @@ document.addEventListener('click', (event) => {
     applyAction({ type: 'TOGGLE_PROCUREMENT_INDICATOR', id: control.dataset.id, selected: control.checked });
     return;
   }
+  if (action === 'confirm-procurement-indicators') {
+    applyAction({ type: 'CONFIRM_PROCUREMENT_INDICATORS' });
+    return;
+  }
+  if (action === 'edit-procurement-indicators') {
+    applyAction({ type: 'EDIT_PROCUREMENT_INDICATORS' });
+    return;
+  }
   if (action === 'complete-step') applyAction({ type: 'COMPLETE_STEP_ACTION', step: Number(event.target.closest('[data-step]').dataset.step) });
   if (action === 'add-anomaly-supplement') applyAction({ type: 'ADD_TO_SUPPLEMENT', id: event.target.closest('[data-id]').dataset.id });
   if (action === 'request-supplement') applyAction({ type: 'REQUEST_SUPPLEMENT' });
