@@ -3,6 +3,8 @@ import { demoData } from '../data/demo-data.js';
 const cloneAnomalies = () => demoData.anomalies.map((item) => ({ ...item, status: 'unresolved' }));
 const event = (action, anomalyId, reviewer, reviewedAt) => ({ action, anomalyId, reviewer, reviewedAt });
 const isInSupplementScope = (item) => ['included', 'confirmed', 'closed'].includes(item.status);
+const defaultProcurementIndicatorIds = ['carbon-intensity', 'data-completeness', 'evidence-traceability'];
+const releasedProcurementIndicatorIds = demoData.reviewIndicators.map(({ id }) => id);
 
 export function createInitialDemoState() {
   return {
@@ -22,7 +24,7 @@ export function createInitialDemoState() {
     metricsReleased: false,
     procurementIndicatorSelection: {
       mode: 'default',
-      selectedIds: ['carbon-intensity', 'data-completeness', 'evidence-traceability'],
+      selectedIds: defaultProcurementIndicatorIds,
       librarySelectedIds: [],
     },
     procurementCitation: {
@@ -234,9 +236,8 @@ export function transitionDemo(state, action) {
     }
     case 'SET_PROCUREMENT_INDICATOR_MODE': {
       if (state.procurementCitation.accepted || !['default', 'library'].includes(action.mode)) return state;
-      const defaultIds = ['carbon-intensity', 'data-completeness', 'evidence-traceability'];
       const selectedIds = action.mode === 'default'
-        ? defaultIds
+        ? defaultProcurementIndicatorIds
         : state.procurementIndicatorSelection?.librarySelectedIds
           ?? (state.procurementIndicatorSelection?.mode === 'library' ? state.procurementIndicatorSelection.selectedIds : []);
       return {
@@ -251,11 +252,10 @@ export function transitionDemo(state, action) {
     }
     case 'TOGGLE_PROCUREMENT_INDICATOR': {
       if (state.procurementCitation.accepted) return state;
-      const allowedIds = ['carbon-intensity', 'data-completeness', 'evidence-traceability'];
-      if (!allowedIds.includes(action.id)) return state;
+      if (!releasedProcurementIndicatorIds.includes(action.id)) return state;
       const current = state.procurementIndicatorSelection || {
         mode: 'default',
-        selectedIds: allowedIds,
+        selectedIds: defaultProcurementIndicatorIds,
       };
       const selectedIds = current.selectedIds.includes(action.id)
         ? current.selectedIds.filter((id) => id !== action.id)
@@ -268,7 +268,7 @@ export function transitionDemo(state, action) {
     case 'CITE_IN_REVIEW': {
       const selection = state.procurementIndicatorSelection || {
         mode: 'default',
-        selectedIds: ['carbon-intensity', 'data-completeness', 'evidence-traceability'],
+        selectedIds: defaultProcurementIndicatorIds,
       };
       if (!state.metricsReleased || state.procurementCitation.accepted || !selection.selectedIds.length) return state;
       return {
