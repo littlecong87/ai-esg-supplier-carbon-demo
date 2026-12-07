@@ -1,7 +1,7 @@
 export function renderAbout() {
   return `
     <section class="system-view about-view">
-      <div class="view-heading"><div><p class="eyebrow">PRODUCT CASE STUDY</p><h1>作品说明</h1><p>从多源数据治理与人工核验，到采购应用、整改追踪和业务价值验证。</p></div><button class="button button-primary" data-action="start-tour">开始完整体验</button></div>
+      <div class="view-heading"><div><p class="eyebrow">PRODUCT CASE STUDY</p><h1>Demo 说明</h1><p>从多源数据治理与人工核验，到采购应用、整改追踪和业务价值验证。</p></div><button class="button button-primary" data-action="start-tour">开始完整体验</button></div>
       <div class="prototype-scope-note"><strong>Demo 范围说明</strong><span>本 Demo 聚焦供应商产品碳足迹场景，展示从多源数据接入、AI 核验、人工复查到采购引用和整改追踪的核心业务闭环。当前仅呈现方案关键功能与模拟交互；正式落地仍需完成真实系统接口、权限审批、组织级数据治理、计算服务、安全审计及业务规则配置。</span></div>
       <div class="about-hero"><div><span>方案核心论点</span><h2>AI 将分散的供应商 ESG 数据转化为可信指标，支撑准入、绩效评估、采购决策与整改。</h2></div><p>以供应商产品碳足迹为首个落地场景：接入门户、PDF / Excel、能源账单、绿电凭证及经授权的 SRM / ERP / MES / EMS 数据。AI 负责归集、字段提取、来源定位和自动预核验；专家复查边界、口径、因子与凭证适用性，再经指标计算和人工审核，形成可追溯的供应商碳强度与数据质量指标，进入采购评审和整改流程。</p></div>
       <div class="about-grid"><article><span>数据来源</span><h3>多源 ESG 材料统一接入</h3><p>按供应商、工厂、材料和报告期归集门户材料、PDF / 扫描件、Excel 台账、能源账单、绿电凭证及经授权的业务系统数据。</p></article><article><span>可信形成</span><h3>AI 自动预核验，人工复查放行</h3><p>字段可回到原始证据；AI 检查完整性、字段关联和期间，专家判断边界、因子版本和凭证适用性。完成指标计算与人工审核后，指标才可进入业务评审。</p></article><article><span>价值验证</span><h3>从业务采纳到整改闭环</h3><p>用提取准确率、核验工时、采购采纳、整改按期关闭及同口径碳绩效变化验证效果，不把数据口径修正当作减排。</p></article></div>

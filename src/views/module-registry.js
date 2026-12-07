@@ -7,7 +7,7 @@ import { renderRemediation } from './remediation.js';
 import { renderAbout } from './about.js';
 
 export const moduleRegistry = Object.freeze([
-  ['about', '作品说明', '作品说明', renderAbout],
+  ['about', 'Demo 说明', 'Demo 说明', renderAbout],
   ['dashboard', '经营驾驶舱', '经营驾驶舱', renderDashboard],
   ['suppliers', '供应商数据', '供应商数据工作台', renderSuppliers],
   ['ai-validation', 'AI 核验中心', 'AI 核验中心', renderAiValidation],
