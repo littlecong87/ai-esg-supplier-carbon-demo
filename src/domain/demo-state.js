@@ -20,10 +20,17 @@ export function createInitialDemoState() {
       calculation: { status: 'not-run', runId: null, results: null },
     },
     metricsReleased: false,
+    procurementIndicatorSelection: {
+      mode: 'default',
+      selectedIds: ['carbon-intensity', 'data-completeness', 'evidence-traceability'],
+      librarySelectedIds: [],
+    },
     procurementCitation: {
       accepted: false,
       reviewer: null,
       citedAt: null,
+      indicatorMode: null,
+      indicatorIds: [],
     },
   };
 }
@@ -225,17 +232,57 @@ export function transitionDemo(state, action) {
         reviewHistory: [...state.reviewHistory, event('metrics-released', '可信指标集', '碳管理专家 · 李敏', '2026-12-08 16:00')],
       };
     }
-    case 'CITE_IN_REVIEW':
-      if (!state.metricsReleased || state.procurementCitation.accepted) return state;
+    case 'SET_PROCUREMENT_INDICATOR_MODE': {
+      if (state.procurementCitation.accepted || !['default', 'library'].includes(action.mode)) return state;
+      const defaultIds = ['carbon-intensity', 'data-completeness', 'evidence-traceability'];
+      const selectedIds = action.mode === 'default'
+        ? defaultIds
+        : state.procurementIndicatorSelection?.librarySelectedIds
+          ?? (state.procurementIndicatorSelection?.mode === 'library' ? state.procurementIndicatorSelection.selectedIds : []);
+      return {
+        ...state,
+        procurementIndicatorSelection: {
+          ...state.procurementIndicatorSelection,
+          mode: action.mode,
+          selectedIds,
+          librarySelectedIds: state.procurementIndicatorSelection?.librarySelectedIds ?? (state.procurementIndicatorSelection?.mode === 'library' ? state.procurementIndicatorSelection.selectedIds : []),
+        },
+      };
+    }
+    case 'TOGGLE_PROCUREMENT_INDICATOR': {
+      if (state.procurementCitation.accepted) return state;
+      const allowedIds = ['carbon-intensity', 'data-completeness', 'evidence-traceability'];
+      if (!allowedIds.includes(action.id)) return state;
+      const current = state.procurementIndicatorSelection || {
+        mode: 'default',
+        selectedIds: allowedIds,
+      };
+      const selectedIds = current.selectedIds.includes(action.id)
+        ? current.selectedIds.filter((id) => id !== action.id)
+        : [...current.selectedIds, action.id];
+      return {
+        ...state,
+        procurementIndicatorSelection: { ...current, mode: 'library', selectedIds, librarySelectedIds: selectedIds },
+      };
+    }
+    case 'CITE_IN_REVIEW': {
+      const selection = state.procurementIndicatorSelection || {
+        mode: 'default',
+        selectedIds: ['carbon-intensity', 'data-completeness', 'evidence-traceability'],
+      };
+      if (!state.metricsReleased || state.procurementCitation.accepted || !selection.selectedIds.length) return state;
       return {
         ...withCompletedStep(state, 5),
         procurementCitation: {
           accepted: true,
           reviewer: '采购评审组',
           citedAt: '2026-12-08 16:20',
+          indicatorMode: selection.mode,
+          indicatorIds: [...selection.selectedIds],
         },
         reviewHistory: [...state.reviewHistory, event('procurement-cited', '采购评审引用', '采购评审组', '2026-12-08 16:20')],
       };
+    }
     case 'EXIT_TOUR':
       return { ...state, inTour: false };
     case 'RESUME_TOUR':

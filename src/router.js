@@ -16,12 +16,12 @@ export function parseRoute(hash, { hasSession = false } = {}) {
   if (area === 'tour') {
     const step = Number(detail);
     if (!Number.isInteger(step) || step < 1 || step > 6) {
-      return { name: 'tour', step: 1, readOnlySnapshot: !hasSession };
+      return { name: 'tour', step: 1, readOnlySnapshot: false };
     }
     return {
       name: 'tour',
       step,
-      readOnlySnapshot: !hasSession,
+      readOnlySnapshot: false,
     };
   }
 

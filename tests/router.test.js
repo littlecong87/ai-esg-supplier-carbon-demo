@@ -8,11 +8,11 @@ test('empty and unknown hashes resolve to the landing page', () => {
   assert.deepEqual(parseRoute('#/not-a-page'), { name: 'landing' });
 });
 
-test('tour route parses a valid step and marks a sessionless deep link read only', () => {
+test('tour route makes a direct step deep link interactive', () => {
   assert.deepEqual(parseRoute('#/tour/3'), {
     name: 'tour',
     step: 3,
-    readOnlySnapshot: true,
+    readOnlySnapshot: false,
   });
   assert.deepEqual(parseRoute('#/tour/3', { hasSession: true }), {
     name: 'tour',
@@ -25,7 +25,7 @@ test('invalid tour steps fall back to the guided start', () => {
   assert.deepEqual(parseRoute('#/tour/9'), {
     name: 'tour',
     step: 1,
-    readOnlySnapshot: true,
+    readOnlySnapshot: false,
   });
 });
 

@@ -18,6 +18,7 @@ try {
 const sessionStore = createSafeSessionStore(nativeSessionStorage);
 let lastGuideTargetKey = null;
 let guidePositionFrame = null;
+let lastRenderedRouteKey = '';
 
 function isValidStoredState(value) {
   return value
@@ -57,7 +58,7 @@ const uiState = {
   selectedSupplier: 'supplier-huachen',
   activeEvidence: 'transport',
   reviewCase: 'supplier-huachen',
-  fieldParseStatus: new URLSearchParams(window.location.search).get('fieldStatus') === 'unrecognized' ? 'unparsed' : 'parsed',
+  fieldParseStatus: 'unparsed',
   dictionaryFieldId: '',
   editingFieldId: '',
   fieldOverrides: loadFieldOverrides(),
@@ -179,6 +180,25 @@ function scheduleGuidePopoverPosition() {
 
 function renderCurrentRoute() {
   const route = parseRoute(window.location.hash, { hasSession });
+  const routeKey = route.name === 'tour' ? `tour/${route.step}` : route.name === 'system' ? `system/${route.module}` : route.name;
+  if (route.name === 'tour' && (!hasSession || (routeKey !== lastRenderedRouteKey && state.currentStep !== route.step))) {
+    state = createReadOnlySnapshot(route.step);
+    markSession();
+    saveState();
+  }
+  if (routeKey !== lastRenderedRouteKey && ((route.name === 'system' && route.module === 'ai-validation') || (route.name === 'tour' && route.step === 2))) {
+    const parseStatus = new URLSearchParams(window.location.search).get('fieldStatus');
+    uiState.fieldParseStatus = parseStatus === 'parsed' ? 'parsed' : 'unparsed';
+    if (!uiState.preserveEvidenceOnNextValidation) {
+      uiState.activeEvidence = 'transport';
+      uiState.activeDataFieldId = 'unparsed-transport-mode';
+      uiState.fieldCategory = 'all';
+      uiState.dictionaryFieldId = '';
+      uiState.editingFieldId = '';
+    }
+    uiState.preserveEvidenceOnNextValidation = false;
+  }
+  lastRenderedRouteKey = routeKey;
   if (route.name === 'tour' && hasSession && !route.readOnlySnapshot) {
     const resolved = resolveTourStep(route.step, state);
     if (resolved.redirected) {
@@ -436,6 +456,7 @@ document.addEventListener('click', (event) => {
     uiState.activeEvidence = event.target.closest('[data-evidence]').dataset.evidence;
     uiState.activeDataFieldId = '';
     uiState.fieldCategory = 'all';
+    uiState.preserveEvidenceOnNextValidation = true;
     navigate('system/ai-validation');
   }
   if (action === 'inspect-source') {
@@ -443,6 +464,7 @@ document.addEventListener('click', (event) => {
     if (record) uiState.activeEvidence = record.evidenceId;
     uiState.activeDataFieldId = '';
     uiState.fieldCategory = 'all';
+    uiState.preserveEvidenceOnNextValidation = true;
     navigate('system/ai-validation');
   }
   if (action === 'select-evidence') {
@@ -484,6 +506,15 @@ document.addEventListener('click', (event) => {
   if (action === 'select-review-case') {
     uiState.reviewCase = event.target.closest('[data-id]').dataset.id;
     renderCurrentRoute();
+  }
+  if (action === 'set-procurement-indicator-mode') {
+    applyAction({ type: 'SET_PROCUREMENT_INDICATOR_MODE', mode: event.target.closest('[data-mode]').dataset.mode });
+    return;
+  }
+  if (action === 'toggle-procurement-indicator') {
+    const control = event.target.closest('input[data-id]');
+    applyAction({ type: 'TOGGLE_PROCUREMENT_INDICATOR', id: control.dataset.id, selected: control.checked });
+    return;
   }
   if (action === 'complete-step') applyAction({ type: 'COMPLETE_STEP_ACTION', step: Number(event.target.closest('[data-step]').dataset.step) });
   if (action === 'add-anomaly-supplement') applyAction({ type: 'ADD_TO_SUPPLEMENT', id: event.target.closest('[data-id]').dataset.id });

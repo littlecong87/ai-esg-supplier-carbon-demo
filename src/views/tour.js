@@ -2,6 +2,7 @@ import { demoData } from '../data/demo-data.js';
 import { renderAnomalyCard } from '../components/anomaly-card.js';
 import { renderEvidencePanel } from '../components/evidence-panel.js';
 import { renderIndicatorGovernance } from '../components/indicator-governance.js';
+import { renderProcurementIndicators } from '../components/procurement-indicators.js';
 import { renderNoSupplementDecision } from '../components/no-supplement-decision.js';
 import { escapeHtml, renderSupplementFields } from '../components/expert-anomaly-editor.js';
 import { renderTourControls, renderTourProgress } from '../components/tour-controls.js';
@@ -90,18 +91,20 @@ function stepFour(state, readOnly, _uiState, guide) {
 }
 
 function stepFive(state, readOnly, _uiState, guide) {
-  const metrics = demoData.verifiedMetrics;
+  const selectedIndicatorCount = state.procurementIndicatorSelection?.selectedIds?.length ?? 3;
+  const citedIndicatorNames = demoData.reviewIndicators.filter((item) => state.procurementCitation.indicatorIds?.includes(item.id)).map((item) => item.name).join('、');
+  const citedIndicatorMode = state.procurementCitation.indicatorMode === 'library' ? '放行指标库' : '默认指标';
   return `
     <div class="procurement-layout">
       <section class="supplier-scorecard">
         <div class="workspace-head"><div><p class="eyebrow">VERIFIED SUPPLIER METRICS</p><h3>华辰新材 · 采购评审参考</h3></div><span class="status status-success">人工审核已放行</span></div>
-        <div class="metric-grid"><article><span>单位产品碳强度</span><strong>${metrics.carbonIntensity}</strong><small>${metrics.carbonUnit}</small></article><article><span>关键字段完整率</span><strong>${metrics.completeness}%</strong><small>演示模拟指标</small></article><article><span>证据可追溯率</span><strong>${metrics.traceability}%</strong><small>演示模拟指标 · 可回到原始材料</small></article></div>
+        ${renderProcurementIndicators(state, { readOnly })}
         ${renderIndicatorGovernance({ readOnly, released: true })}
         <div class="boundary-box"><strong>AI 与采购决策边界</strong><p>AI 不替代正式碳核算或人工审核；系统提供碳绩效和数据质量依据，采购权重、商业条款和最终供应商选择仍由采购负责人决定。</p></div>
       </section>
       <section class="citation-card ${state.procurementCitation.accepted ? 'accepted' : ''}">
-        <span>评审采纳记录</span><h3>${state.procurementCitation.accepted ? '本次评审已引用可信指标' : '尚未形成业务采纳证据'}</h3><p>${state.procurementCitation.accepted ? `${state.procurementCitation.reviewer} · ${state.procurementCitation.citedAt}` : '点击引用后，系统记录使用场景、引用人和时间。'}</p>
-        ${readOnly ? '' : `<button class="button button-primary" data-action="cite-in-review"${focusAttr(guide, 'cite-in-review')} ${state.procurementCitation.accepted ? 'disabled' : ''}>${state.procurementCitation.accepted ? '引用已记录' : '引用本次核验结果'}</button>`}
+        <span>评审采纳记录</span><h3>${state.procurementCitation.accepted ? '本次评审已引用可信指标' : '尚未形成业务采纳证据'}</h3><p>${state.procurementCitation.accepted ? `${state.procurementCitation.reviewer} · ${state.procurementCitation.citedAt} · ${citedIndicatorMode}：${citedIndicatorNames || '指标集'}` : '点击引用后，系统记录使用场景、引用人、所选指标和时间。'}</p>
+        ${readOnly ? '' : `<button class="button button-primary" data-action="cite-in-review"${focusAttr(guide, 'cite-in-review')} ${state.procurementCitation.accepted || selectedIndicatorCount === 0 ? 'disabled' : ''}>${state.procurementCitation.accepted ? '引用已记录' : selectedIndicatorCount === 0 ? '请先选择评审指标' : '引用本次核验结果'}</button>`}
       </section>
     </div>
   `;

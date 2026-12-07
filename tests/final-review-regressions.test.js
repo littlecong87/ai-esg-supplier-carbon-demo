@@ -12,8 +12,8 @@ import { renderDashboard } from '../src/views/dashboard.js';
 import { renderExpertReview } from '../src/views/expert-review.js';
 import { renderEvidencePanel } from '../src/components/evidence-panel.js';
 
-test('sessionless tour step one is a read-only snapshot that requires explicit start', () => {
-  assert.equal(parseRoute('#/tour/1').readOnlySnapshot, true);
+test('sessionless tour deep links open an interactive prefilled step', () => {
+  assert.equal(parseRoute('#/tour/1').readOnlySnapshot, false);
 });
 
 test('tour navigation resolves URL steps only when they are unlocked', async () => {

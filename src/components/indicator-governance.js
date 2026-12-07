@@ -8,7 +8,7 @@ export function renderIndicatorGovernance({ readOnly = false, released = false }
       <div class="indicator-governance-grid">
         ${demoData.reviewIndicators.map((indicator) => `
           <article class="indicator-governance-card">
-            <div class="indicator-governance-head"><div><small>${indicator.code} · ${indicator.version}</small><h3>${indicator.name}</h3><p>${indicator.definition}</p></div><span class="status ${released ? 'status-success' : 'status-warning'}">${released ? '已放行' : '待人工审核放行'}</span></div>
+            <div class="indicator-governance-head"><div><small>${indicator.code} · ${indicator.version}</small><h3>${indicator.name}</h3><p>${indicator.definition}</p></div><div class="indicator-governance-status"><span class="status status-success">指标口径已放行</span><span class="status ${released ? 'status-success' : 'status-warning'}">${released ? '供应商数值已放行' : '供应商数值待核验'}</span></div></div>
             <div class="indicator-metadata-grid">
               <div><span>创建人</span><strong>${indicator.creator}</strong></div>
               <div><span>创建时间</span><strong>${indicator.createdAt}</strong></div>

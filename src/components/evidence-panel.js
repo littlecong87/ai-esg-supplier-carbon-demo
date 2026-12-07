@@ -176,7 +176,7 @@ function renderDataDictionary(field) {
   `;
 }
 
-export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', dictionaryFieldId = '', readOnly = false, fieldOverrides = {}, editingFieldId = '', fieldParseStatus = 'parsed' } = {}) {
+export function renderEvidencePanel({ activeEvidence = 'transport', activeFieldId = '', activeCategory = 'all', dictionaryFieldId = '', readOnly = false, fieldOverrides = {}, editingFieldId = '', fieldParseStatus = 'unparsed' } = {}) {
   const active = evidenceSources[activeEvidence] || evidenceSources.transport;
   const selectedField = activeFieldId || evidenceToField[activeEvidence] || activeEvidence.replace('-supplement', '');
   const isSupplement = activeEvidence.endsWith('-supplement');
