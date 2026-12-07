@@ -92,7 +92,8 @@ export function renderApp(target, route, currentState) {
     return;
   }
 
-  if (route.name !== 'system' || route.module !== 'procurement') {
+  const isProcurementReview = (route.name === 'system' && route.module === 'procurement') || (route.name === 'tour' && route.step === 5);
+  if (!isProcurementReview) {
     uiState.indicatorGovernanceOpen = false;
   }
   if (route.name !== 'system' || route.module !== 'remediation') {

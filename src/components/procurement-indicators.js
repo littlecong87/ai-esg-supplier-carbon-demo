@@ -2,7 +2,7 @@ import { demoData } from '../data/demo-data.js';
 
 const defaultIndicatorIds = ['carbon-intensity', 'data-completeness', 'evidence-traceability'];
 
-export function renderProcurementIndicators(state = {}, { readOnly = false } = {}) {
+export function renderProcurementIndicators(state = {}, { readOnly = false, governanceEntry = '' } = {}) {
   const selection = state.procurementIndicatorSelection || { mode: 'default', selectedIds: defaultIndicatorIds, librarySelectedIds: [] };
   const locked = readOnly || Boolean(state.procurementCitation?.accepted);
   const isLibraryMode = selection.mode === 'library';
@@ -50,6 +50,7 @@ export function renderProcurementIndicators(state = {}, { readOnly = false } = {
       <div class="procurement-indicator-modes" aria-label="指标来源">
         <button type="button" class="${!isLibraryMode ? 'active' : ''}" data-action="set-procurement-indicator-mode" data-mode="default" ${locked ? 'disabled' : ''}>默认指标 <small>3 项</small></button>
         <button type="button" class="${isLibraryMode ? 'active' : ''}" data-action="open-procurement-indicator-picker" ${locked ? 'disabled' : ''}>放行指标库 <small>${demoData.reviewIndicators.length} 项</small></button>
+        ${governanceEntry}
       </div>
       <div class="selected-indicators-heading"><strong>本次评审指标</strong><span>${selectedIds.length} 项</span></div>
       <div class="selected-indicators-grid">${cards || '<p class="empty-indicator-selection">尚未选择评审指标，请从放行指标库中选择。</p>'}</div>

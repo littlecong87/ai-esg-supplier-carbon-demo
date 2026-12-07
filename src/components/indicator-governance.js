@@ -39,13 +39,7 @@ export function renderIndicatorGovernance({ readOnly = false, released = false, 
   ` : '';
 
   return `
-    <section class="indicator-governance-access" aria-label="指标治理信息">
-      <button type="button" class="indicator-governance-entry" data-action="open-indicator-governance-drawer" aria-haspopup="dialog" aria-expanded="${drawerOpen}">
-        <span class="indicator-governance-entry-mark" aria-hidden="true">口径</span>
-        <span class="indicator-governance-entry-copy"><strong>指标口径与来源</strong><small>${indicators.length} 项指标 · 定义、版本、维护人和证据依据</small></span>
-        <span class="indicator-governance-entry-action">查看台账 <span aria-hidden="true">→</span></span>
-      </button>
-      ${drawer}
-    </section>
+    <button type="button" class="indicator-governance-inline-link" data-action="open-indicator-governance-drawer" aria-haspopup="dialog" aria-expanded="${drawerOpen}">指标口径与来源 · 点击查看 <span aria-hidden="true">→</span></button>
+    ${drawer}
   `;
 }

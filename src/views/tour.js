@@ -90,7 +90,7 @@ function stepFour(state, readOnly, _uiState, guide) {
   `;
 }
 
-function stepFive(state, readOnly, _uiState, guide) {
+function stepFive(state, readOnly, uiState, guide) {
   const selectedIndicatorCount = state.procurementIndicatorSelection?.selectedIds?.length ?? 3;
   const citedIndicatorNames = demoData.reviewIndicators.filter((item) => state.procurementCitation.indicatorIds?.includes(item.id)).map((item) => item.name).join('、');
   const citedIndicatorMode = state.procurementCitation.indicatorMode === 'library' ? '放行指标库' : '默认指标';
@@ -98,8 +98,7 @@ function stepFive(state, readOnly, _uiState, guide) {
     <div class="procurement-layout">
       <section class="supplier-scorecard">
         <div class="workspace-head"><div><p class="eyebrow">VERIFIED SUPPLIER METRICS</p><h3>华辰新材 · 采购评审参考</h3></div><span class="status status-success">人工审核已放行</span></div>
-        ${renderProcurementIndicators(state, { readOnly })}
-        ${renderIndicatorGovernance({ readOnly, released: true })}
+        ${renderProcurementIndicators(state, { readOnly, governanceEntry: renderIndicatorGovernance({ readOnly, released: true, uiState }) })}
         <div class="boundary-box"><strong>AI 与采购决策边界</strong><p>AI 无权绕过专家审批，也不替代指标计算或人工审核；系统提供碳绩效和数据质量依据，采购权重、商业条款和最终供应商选择仍由采购负责人决定。</p></div>
       </section>
       <section class="citation-card ${state.procurementCitation.accepted ? 'accepted' : ''}">
