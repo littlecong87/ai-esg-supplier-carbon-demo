@@ -511,6 +511,26 @@ document.addEventListener('click', (event) => {
     applyAction({ type: 'SET_PROCUREMENT_INDICATOR_MODE', mode: event.target.closest('[data-mode]').dataset.mode });
     return;
   }
+  if (action === 'open-procurement-indicator-picker') {
+    root.querySelector('#procurement-indicator-picker')?.showModal();
+    return;
+  }
+  if (action === 'close-procurement-indicator-picker') {
+    root.querySelector('#procurement-indicator-picker')?.close();
+    return;
+  }
+  if (action === 'apply-procurement-indicators') {
+    const dialog = root.querySelector('#procurement-indicator-picker');
+    const selectedIds = [...(dialog?.querySelectorAll('input[data-indicator-id]:checked') || [])]
+      .map((control) => control.dataset.indicatorId);
+    if (!selectedIds.length) {
+      const feedback = dialog?.querySelector('[data-picker-feedback]');
+      if (feedback) feedback.textContent = '请至少勾选一项评审指标。';
+      return;
+    }
+    applyAction({ type: 'APPLY_PROCUREMENT_INDICATORS', selectedIds });
+    return;
+  }
   if (action === 'toggle-procurement-indicator') {
     const control = event.target.closest('input[data-id]');
     applyAction({ type: 'TOGGLE_PROCUREMENT_INDICATOR', id: control.dataset.id, selected: control.checked });

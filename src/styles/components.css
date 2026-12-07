@@ -788,13 +788,16 @@ button.indicator-source-chip:hover { border-color: var(--blue-600); background: 
 .released-indicator-option-main strong { color: var(--navy-900); font-size: .7rem; }
 .released-indicator-option-main small, .released-indicator-option-main em { color: var(--ink-500); font-size: .61rem; font-style: normal; line-height: 1.4; }
 .released-indicator-option > .status { padding: 4px 7px; font-size: .59rem; }
-.indicator-selection-confirm, .indicator-selection-feedback { margin: 10px 0 13px; padding: 11px 13px; border: 1px solid #c8e8df; border-radius: 9px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #f1faf7; }
-.indicator-selection-feedback { border-color: #91d7c5; background: #eaf8f3; }
-.indicator-selection-confirm > span, .indicator-selection-feedback > span { display: grid; gap: 3px; }
-.indicator-selection-confirm strong, .indicator-selection-feedback strong { color: var(--navy-900); font-size: .72rem; }
-.indicator-selection-confirm small, .indicator-selection-feedback small { color: var(--ink-500); font-size: .63rem; }
-.indicator-selection-confirm button, .indicator-selection-feedback button { flex: 0 0 auto; padding: 7px 11px; font-size: .68rem; }
-.indicator-selection-confirm button:disabled, .indicator-selection-feedback button:disabled { cursor: default; opacity: .55; }
+.indicator-selection-feedback { margin: 12px 0; padding: 12px 14px; border: 1px solid #91d7c5; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #eaf8f3; }
+.indicator-selection-feedback > span { display: grid; gap: 3px; }
+.indicator-selection-feedback strong { color: var(--navy-900); font-size: .76rem; }
+.indicator-selection-feedback small { color: var(--ink-500); font-size: .66rem; }
+.indicator-selection-feedback-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
+.indicator-selection-feedback button { flex: 0 0 auto; min-height: 36px; padding: 7px 11px; font-size: .68rem; }
+.indicator-selection-feedback button:disabled { cursor: default; opacity: .55; }
+.selected-indicators-heading { margin: 14px 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.selected-indicators-heading strong { color: var(--navy-900); font-size: .76rem; }
+.selected-indicators-heading span { color: var(--ink-500); font-size: .66rem; }
 .selected-indicators-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .selected-indicator-card { min-width: 0; padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfd; display: grid; align-content: start; gap: 5px; }
 .selected-indicator-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; }
@@ -806,6 +809,19 @@ button.indicator-source-chip:hover { border-color: var(--blue-600); background: 
 .selected-indicator-card footer { padding-top: 5px; border-top: 1px solid var(--line); }
 .empty-indicator-selection { grid-column: 1 / -1; margin: 0; padding: 13px; border: 1px dashed var(--line); border-radius: 8px; color: var(--ink-500); font-size: .7rem; text-align: center; }
 .indicator-selection-lock { margin: 10px 0 0; color: var(--ink-500); font-size: .63rem; }
+.indicator-picker-dialog { width: min(860px, calc(100vw - 32px)); max-width: none; max-height: min(88vh, 900px); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; color: var(--ink-900); background: var(--white); box-shadow: 0 24px 80px rgba(7, 23, 36, .28); }
+.indicator-picker-dialog::backdrop { background: rgba(7, 23, 36, .56); backdrop-filter: blur(2px); }
+.indicator-picker-layout { max-height: min(88vh, 900px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.indicator-picker-header { padding: 19px 22px 15px; border-bottom: 1px solid var(--line); display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.indicator-picker-header > div > span { color: var(--green-700); font-size: .63rem; font-weight: 850; letter-spacing: .12em; }
+.indicator-picker-header h2 { margin: 4px 0; color: var(--navy-900); font-size: 1.15rem; }
+.indicator-picker-header p { margin: 0; color: var(--ink-500); font-size: .72rem; line-height: 1.5; }
+.indicator-picker-list { min-height: 0; padding: 14px 20px; overflow-y: auto; display: grid; align-content: start; gap: 7px; }
+.indicator-picker-list .released-indicator-library-heading { margin: 0 0 2px; }
+.indicator-picker-footer { padding: 12px 20px; border-top: 1px solid var(--line); background: #fbfcfd; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.indicator-picker-footer > span { color: var(--ink-500); font-size: .67rem; }
+.indicator-picker-footer > div { display: flex; flex: 0 0 auto; gap: 7px; }
+.indicator-picker-footer .button { min-height: 36px; padding: 7px 12px; font-size: .7rem; }
 .procurement-citation-audit { margin: 0; color: var(--ink-500); font-size: .7rem; }
 
 .expert-edit-panel { margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; background: #fbfcfd; }
@@ -1026,7 +1042,13 @@ body.has-remediation-drawer { overflow: hidden; }
   .verification-stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .anomaly-card-top-actions .supplement-selection { width: 100%; }
   .selected-indicators-grid { grid-template-columns: 1fr; }
-  .default-indicator-note, .released-indicator-library-heading, .indicator-selection-confirm, .indicator-selection-feedback { align-items: flex-start; flex-direction: column; }
+  .default-indicator-note, .released-indicator-library-heading, .indicator-selection-feedback { align-items: flex-start; flex-direction: column; }
+  .indicator-selection-feedback-actions { width: 100%; justify-content: flex-start; }
+  .indicator-picker-footer { align-items: stretch; flex-direction: column; }
+  .indicator-picker-footer > div { width: 100%; }
+  .indicator-picker-footer .button { flex: 1; }
+  .indicator-picker-header, .indicator-picker-list, .indicator-picker-footer { padding-inline: 14px; }
+  .indicator-picker-dialog, .indicator-picker-layout { max-height: 92vh; }
   .prototype-scope-note { grid-template-columns: 1fr; gap: 4px; }
 }
 

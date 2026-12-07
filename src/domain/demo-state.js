@@ -251,6 +251,21 @@ export function transitionDemo(state, action) {
         },
       };
     }
+    case 'APPLY_PROCUREMENT_INDICATORS': {
+      if (state.procurementCitation.accepted || !Array.isArray(action.selectedIds)) return state;
+      const selectedIds = [...new Set(action.selectedIds.filter((id) => releasedProcurementIndicatorIds.includes(id)))];
+      if (!selectedIds.length) return state;
+      return {
+        ...state,
+        procurementIndicatorSelection: {
+          ...state.procurementIndicatorSelection,
+          mode: 'library',
+          selectedIds,
+          librarySelectedIds: selectedIds,
+          confirmed: false,
+        },
+      };
+    }
     case 'TOGGLE_PROCUREMENT_INDICATOR': {
       if (state.procurementCitation.accepted) return state;
       if (!releasedProcurementIndicatorIds.includes(action.id)) return state;
