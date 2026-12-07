@@ -7,7 +7,7 @@ export function renderAnomalyCard(anomaly, { interactive = true, canEdit = true,
   return `
     <article class="anomaly-card ${included ? 'confirmed' : ''} ${closed ? 'resolved' : ''}">
       <div class="anomaly-head"><span class="severity ${anomaly.severity === '高风险' ? 'high' : 'medium'}">${anomaly.severity}</span><span>${closed ? '已关闭' : included ? '已加入补件' : '待处理'}</span></div>
-      ${interactive && canEdit && !closed ? `<div class="anomaly-card-top-actions"><label class="supplement-selection compact ${included ? 'selected' : ''}"${focused ? ' data-guide-focus="true"' : ''}><input type="checkbox" data-action="set-anomaly-supplement" data-id="${anomaly.id}" aria-label="${included ? '从补件清单移除：' : '加入补件清单：'}${anomaly.title}" ${included ? 'checked' : ''}><span><strong>${included ? '已加入本次补件' : '加入供应商补件'}</strong><small>${included ? '取消勾选可移除' : '勾选后列入补件任务'}</small></span></label>${renderExpertAnomalyEditor(anomaly, { editable: true, compact: true })}</div>` : ''}
+      ${interactive && canEdit && !closed ? `<div class="anomaly-card-top-actions"><label class="supplement-selection compact ${included ? 'selected' : ''}"${focused ? ' data-guide-focus="true"' : ''}><input type="checkbox" data-action="set-anomaly-supplement" data-id="${anomaly.id}" aria-label="${included ? '从补件清单移除：' : '加入补件清单：'}${anomaly.title}" ${included ? 'checked' : ''}><span><strong>${included ? '已加入本次补件' : '加入供应商补件'}</strong><small>${included ? '取消勾选可移除' : '勾选后列入补件任务'}</small></span></label></div>` : ''}
       <h3>${anomaly.title}</h3>
       <dl>
         <div><dt>命中字段</dt><dd>${anomaly.field}</dd></div>
@@ -15,7 +15,7 @@ export function renderAnomalyCard(anomaly, { interactive = true, canEdit = true,
         <div><dt>规则依据</dt><dd>${anomaly.rule}</dd></div>
         <div class="anomaly-recommendation"><dt>建议处理${anomaly.expertResolution ? ' · 专家已编辑' : ''}</dt><dd>${escapeHtml(resolution)}</dd></div>
       </dl>
-      ${interactive && canEdit && !closed ? '' : renderExpertAnomalyEditor(anomaly, { editable: false })}
+      ${interactive && canEdit && !closed ? renderExpertAnomalyEditor(anomaly, { editable: true, compact: true }) : renderExpertAnomalyEditor(anomaly, { editable: false })}
     </article>
   `;
 }

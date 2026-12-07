@@ -40,7 +40,7 @@ export function renderRemediation(state = {}, { readOnly = false, uiState = {} }
     'supplement-submitted': '供应商提交补充材料',
     'ai-precheck-completed': 'AI 自动核验完成',
     'supplement-verified': '人工复查通过关闭条件',
-    'formal-calculation-run': '完成正式核算',
+    'formal-calculation-run': '完成指标计算',
     'metrics-released': '可信指标放行',
     'procurement-cited': '采购评审引用结果',
   };
@@ -57,8 +57,8 @@ export function renderRemediation(state = {}, { readOnly = false, uiState = {} }
     { title: 'AI 风险提示与补件整理', detail: '查看依据、编辑处理意见并选择需要供应商补充的事项', date: supplementScopeReady ? '2026-12-06 · 已完成' : '待处理', done: supplementScopeReady || requested, current: !supplementScopeReady && !requested },
     { title: '供应商补件', detail: '按逐项关闭条件补充运输、排放因子与绿电凭证', date: requested ? state.supplement.deadline || '2026-12-12 截止' : '补件任务生成后', done: submitted, current: requested && !submitted },
     { title: 'AI 自动核验与人工复查', detail: 'AI 检查材料完整性与字段关联；人工复查边界、版本和适用性', date: expertRecheckDone ? '2026-12-08 · 已完成' : submitted ? 'AI 预核验完成 · 待人工复查' : '供应商提交后启动', done: expertRecheckDone, current: submitted && !expertRecheckDone },
-    { title: '正式核算与结果审核', detail: '记录公式、功能单位、核算边界、因子版本和数据来源', date: state.supplement?.calculation?.status === 'completed' ? state.supplement.calculation.results?.calculatedAt : '人工复查通过后', done: state.supplement?.calculation?.status === 'completed', current: expertRecheckDone && state.supplement?.calculation?.status !== 'completed' },
-    { title: '指标放行与采购引用', detail: '人工审核通过后进入采购评审并记录采纳情况', date: released ? state.procurementCitation?.accepted ? state.procurementCitation.citedAt : '已放行 · 待采购引用' : '核算审核放行后', done: Boolean(state.procurementCitation?.accepted), current: released && !state.procurementCitation?.accepted },
+    { title: '指标计算与结果审核', detail: '记录公式、功能单位、计算边界、因子版本和数据来源', date: state.supplement?.calculation?.status === 'completed' ? state.supplement.calculation.results?.calculatedAt : '人工复查通过后', done: state.supplement?.calculation?.status === 'completed', current: expertRecheckDone && state.supplement?.calculation?.status !== 'completed' },
+    { title: '指标放行与采购引用', detail: '人工审核通过后进入采购评审并记录采纳情况', date: released ? state.procurementCitation?.accepted ? state.procurementCitation.citedAt : '已放行 · 待采购引用' : '指标计算审核放行后', done: Boolean(state.procurementCitation?.accepted), current: released && !state.procurementCitation?.accepted },
   ];
   const verifiedCount = conditions.filter((item) => item.status === 'verified').length;
   const audit = history.length

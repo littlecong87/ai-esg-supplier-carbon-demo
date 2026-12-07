@@ -43,18 +43,18 @@ export function renderSuppliers(state = {}, { uiState = {}, readOnly = false } =
     ...demoData.suppliers[0],
     completeness: state.metricsReleased ? 98 : state.supplement?.status === 'submitted' ? 92 : 82,
     risks: state.metricsReleased ? 0 : (state.anomalies?.filter((item) => item.status !== 'closed').length ?? 3),
-    status: state.metricsReleased ? '已核验' : state.supplement?.status === 'submitted' ? state.supplement?.closureConditions?.every((item) => item.status === 'verified') ? state.supplement?.calculation?.status === 'completed' ? '待审核放行' : '待正式核算' : '待人工复查' : state.supplement?.status === 'requested' || state.anomalies?.length && state.anomalies.every((item) => ['included', 'confirmed', 'closed'].includes(item.status)) ? '待补件' : '待复核',
+    status: state.metricsReleased ? '已核验' : state.supplement?.status === 'submitted' ? state.supplement?.closureConditions?.every((item) => item.status === 'verified') ? state.supplement?.calculation?.status === 'completed' ? '待审核放行' : '待执行指标计算' : '待人工复查' : state.supplement?.status === 'requested' || state.anomalies?.length && state.anomalies.every((item) => ['included', 'confirmed', 'closed'].includes(item.status)) ? '待补件' : '待复核',
   };
   const allSuppliers = [scenarioSupplier, ...demoData.suppliers.slice(1)];
   const filteredSuppliers = filter === '全部' ? allSuppliers : allSuppliers.filter((item) => item.status === filter);
   const preferredSupplier = allSuppliers.find((item) => item.id === (uiState.selectedSupplier || 'supplier-huachen'));
   const selected = filteredSuppliers.find((item) => item.id === preferredSupplier?.id) || filteredSuppliers[0] || allSuppliers[0];
   const verified = allSuppliers.filter((item) => item.status === '已核验').length;
-  const pending = allSuppliers.filter((item) => ['待复核', '待补件', '待人工复查', '待正式核算', '待审核放行', '整改中'].includes(item.status)).length;
+  const pending = allSuppliers.filter((item) => ['待复核', '待补件', '待人工复查', '待执行指标计算', '待审核放行', '整改中'].includes(item.status)).length;
   const highRisk = allSuppliers.filter((item) => item.status === '高风险').length;
   const unresolvedAnomalies = state.anomalies?.filter((item) => !['included', 'confirmed', 'closed'].includes(item.status)).length ?? 3;
-  const expertsPending = allSuppliers.filter((item) => ['待复核', '高风险', '待人工复查', '待正式核算', '待审核放行'].includes(item.status)).length;
-  const supplementPending = allSuppliers.filter((item) => ['待补件', '待人工复查', '待正式核算', '待审核放行'].includes(item.status)).length;
+  const expertsPending = allSuppliers.filter((item) => ['待复核', '高风险', '待人工复查', '待执行指标计算', '待审核放行'].includes(item.status)).length;
+  const supplementPending = allSuppliers.filter((item) => ['待补件', '待人工复查', '待执行指标计算', '待审核放行'].includes(item.status)).length;
   const scenarioHasHighRisk = state.metricsReleased ? 0 : Number(state.anomalies?.some((item) => item.severity === '高风险' && item.status !== 'closed') ?? true);
   const sourceRecords = demoData.sourceRecords.map((record) => {
     if (record.supplierId !== 'supplier-huachen') return record;
@@ -64,7 +64,7 @@ export function renderSuppliers(state = {}, { uiState = {}, readOnly = false } =
     return record;
   });
   if (state.supplement?.status === 'submitted' || state.supplement?.status === 'verified') {
-    const supplementStatus = state.metricsReleased ? '人工复查与正式核算后放行' : 'AI 自动核验完成 · 待人工复查';
+    const supplementStatus = state.metricsReleased ? '人工复查与指标计算后放行' : 'AI 自动核验完成 · 待人工复查';
     sourceRecords.push(
       { id: 'transport-supplement', type: 'XLSX', name: '运输活动补充台账.xlsx', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '27 行', parsed: '活动数据已提取', status: supplementStatus, evidenceId: 'transport-supplement', updated: '12 月 7 日 10:15' },
       { id: 'factor-supplement', type: 'PDF', name: '电力因子备案说明.pdf', supplierId: 'supplier-huachen', supplier: '华辰新材', material: '高镍正极材料', period: '2026.01—09', volume: '6 页', parsed: '因子版本已提取', status: supplementStatus, evidenceId: 'factor-supplement', updated: '12 月 7 日 10:15' },
@@ -82,7 +82,7 @@ export function renderSuppliers(state = {}, { uiState = {}, readOnly = false } =
     </div>
     <div class="supplier-overview-grid">
       <article class="supplier-panel"><div class="card-title"><div><span>DATA CHANNELS</span><h3>数据来源覆盖</h3></div><button class="text-button" data-action="supplier-view" data-view="sources">查看来源明细 →</button></div><div class="source-channel-grid">${demoData.sourceChannels.map((source) => `<div class="source-channel-card"><span class="source-type-icon ${source.id}">${source.id === 'api' ? 'API' : source.id === 'excel' ? 'XLS' : source.id === 'pdf' ? 'PDF' : 'WEB'}</span><strong>${source.name}</strong><small>${source.suppliers} 家供应商接入</small><em>${source.detail}</em></div>`).join('')}</div><p class="simulation-note">来源类别存在交叉；材料接入、解析、字段核验和业务放行是不同状态。</p></article>
-      <article class="supplier-panel"><div class="card-title"><div><span>VERIFICATION OVERVIEW</span><h3>核验进度分布</h3></div><button class="text-button" data-action="supplier-view" data-view="verification">查看核验队列 →</button></div><div class="verification-breakdown"><div><span class="status status-success">已核验</span><strong>${verified}</strong><small>正式核算并经人工放行</small></div><div><span class="status status-warning">待处理</span><strong>${pending}</strong><small>AI 风险处理、补件、人工复查或核算</small></div><div><span class="status status-danger">高风险</span><strong>${highRisk + scenarioHasHighRisk}</strong><small>需优先处理关键边界与因子</small></div></div><div class="status-progress"><span>华辰新材关键字段核验</span><strong>${state.metricsReleased ? '100%' : state.supplement?.status === 'submitted' ? '92%' : '82%'}</strong><i style="--value:${state.metricsReleased ? '100%' : state.supplement?.status === 'submitted' ? '92%' : '82%'}"></i></div></article>
+      <article class="supplier-panel"><div class="card-title"><div><span>VERIFICATION OVERVIEW</span><h3>核验进度分布</h3></div><button class="text-button" data-action="supplier-view" data-view="verification">查看核验队列 →</button></div><div class="verification-breakdown"><div><span class="status status-success">已核验</span><strong>${verified}</strong><small>指标计算并经人工放行</small></div><div><span class="status status-warning">待处理</span><strong>${pending}</strong><small>AI 风险处理、补件、人工复查或计算</small></div><div><span class="status status-danger">高风险</span><strong>${highRisk + scenarioHasHighRisk}</strong><small>需优先处理关键边界与因子</small></div></div><div class="status-progress"><span>华辰新材关键字段核验</span><strong>${state.metricsReleased ? '100%' : state.supplement?.status === 'submitted' ? '92%' : '82%'}</strong><i style="--value:${state.metricsReleased ? '100%' : state.supplement?.status === 'submitted' ? '92%' : '82%'}"></i></div></article>
     </div>
     <div class="supplier-list-heading"><div><span>SUPPLIER PORTFOLIO</span><h3>供应商组合</h3></div><p>选择供应商，查看材料完整度、当前状态和最近批次。</p></div>
     ${filteredSuppliers.length ? `<div class="master-detail">${renderSupplierTable(allSuppliers, selected, readOnly)}${renderSupplierDrawer(selected, readOnly)}</div>` : renderSupplierTable([], selected, readOnly)}
@@ -99,14 +99,14 @@ export function renderSuppliers(state = {}, { uiState = {}, readOnly = false } =
     <div class="source-boundary-note"><strong>来源治理边界</strong><p>PDF、Excel 和 API 数据完成接入或解析后仍保留原始状态；只有规则校验、专家复核和指标放行完成后，才进入采购参考。</p></div>
   `;
 
-  const filters = ['全部', '待复核', '待补件', '待人工复查', '待正式核算', '待审核放行', '已核验', '整改中', '高风险'];
+  const filters = ['全部', '待复核', '待补件', '待人工复查', '待执行指标计算', '待审核放行', '已核验', '整改中', '高风险'];
   const verificationView = `
-    <div class="supplier-view-intro"><div><span>DATA VERIFICATION STATUS</span><h2>跨供应商核验全景</h2><p>用状态区分 AI 已解析、风险待处理、供应商补件、人工复查和正式核算，避免把“有数据”误读成“数据可信”。</p></div><button class="button button-primary" data-action="${readOnly ? 'start-tour' : 'open-validation'}">进入字段核验</button></div>
-    <div class="verification-stage-grid"><article><span>材料已接入</span><strong>10 家</strong><small>文件与接口已登记</small></article><article><span>AI 已解析</span><strong>9 家</strong><small>字段、凭证与报告期已抽取</small></article><article><span>待人工处理</span><strong>${expertsPending} 家</strong><small>风险提示、复查或正式核算</small></article><article><span>补件 / 复查中</span><strong>${supplementPending} 家</strong><small>供应商或人工复查仍有下一步</small></article><article><span>可用于采购</span><strong>${verified} 家</strong><small>已完成正式核算与人工放行</small></article></div>
+    <div class="supplier-view-intro"><div><span>DATA VERIFICATION STATUS</span><h2>跨供应商核验全景</h2><p>用状态区分 AI 已解析、风险待处理、供应商补件、人工复查和指标计算，避免把“有数据”误读成“数据可信”。</p></div><button class="button button-primary" data-action="${readOnly ? 'start-tour' : 'open-validation'}">进入字段核验</button></div>
+    <div class="verification-stage-grid"><article><span>材料已接入</span><strong>10 家</strong><small>文件与接口已登记</small></article><article><span>AI 已解析</span><strong>9 家</strong><small>字段、凭证与报告期已抽取</small></article><article><span>待人工处理</span><strong>${expertsPending} 家</strong><small>风险提示、复查或指标计算</small></article><article><span>补件 / 复查中</span><strong>${supplementPending} 家</strong><small>供应商或人工复查仍有下一步</small></article><article><span>可用于采购</span><strong>${verified} 家</strong><small>已完成指标计算与人工放行</small></article></div>
     <div class="filter-row supplier-status-filters">${filters.map((status) => `<button class="filter-chip ${filter === status ? 'active' : ''}" data-action="filter-suppliers" data-filter="${status}">${status}</button>`).join('')}</div>
     <div class="verification-queue-heading"><div><span>SUPPLIER REVIEW QUEUE</span><h3>供应商核验状态</h3></div><small>${filteredSuppliers.length} 家符合当前筛选</small></div>
     ${filteredSuppliers.length ? `<div class="master-detail">${renderSupplierTable(filteredSuppliers, selected, readOnly)}${renderSupplierDrawer(selected, readOnly)}</div>` : renderSupplierTable([], selected, readOnly)}
-    <article class="review-context-strip"><span class="status status-warning">当前重点批次</span><div><strong>华辰新材 · 高镍正极材料</strong><small>${state.metricsReleased ? '补件经 AI 自动核验、人工复查与正式核算后，可信指标已放行' : state.supplement?.status === 'submitted' ? state.supplement?.closureConditions?.every((item) => item.status === 'verified') ? state.supplement?.calculation?.status === 'completed' ? '人工复查完成、正式核算已生成，等待人工审核放行' : '人工复查完成，待执行正式核算' : '供应商已提交 3 项补件，AI 自动核验完成 · 待人工复查' : state.supplement?.status === 'requested' ? '补件范围已整理，等待供应商提交材料' : state.anomalies?.length && state.anomalies.every((item) => ['included', 'confirmed', 'closed'].includes(item.status)) ? '补件范围已整理，等待生成供应商补件任务' : `AI 已解析 28 / 30 个关键字段 · ${unresolvedAnomalies} 项风险提示待处理`}</small></div><button class="button button-secondary" data-action="${readOnly ? 'start-tour' : 'open-validation'}">查看异常与证据</button></article>
+    <article class="review-context-strip"><span class="status status-warning">当前重点批次</span><div><strong>华辰新材 · 高镍正极材料</strong><small>${state.metricsReleased ? '补件经 AI 自动核验、人工复查与指标计算后，可信指标已放行' : state.supplement?.status === 'submitted' ? state.supplement?.closureConditions?.every((item) => item.status === 'verified') ? state.supplement?.calculation?.status === 'completed' ? '人工复查完成、指标计算已生成，等待人工审核放行' : '人工复查完成，待执行指标计算' : '供应商已提交 3 项补件，AI 自动核验完成 · 待人工复查' : state.supplement?.status === 'requested' ? '补件范围已整理，等待供应商提交材料' : state.anomalies?.length && state.anomalies.every((item) => ['included', 'confirmed', 'closed'].includes(item.status)) ? '补件范围已整理，等待生成供应商补件任务' : `AI 已解析 28 / 30 个关键字段 · ${unresolvedAnomalies} 项风险提示待处理`}</small></div><button class="button button-secondary" data-action="${readOnly ? 'start-tour' : 'open-validation'}">查看异常与证据</button></article>
   `;
 
   const content = activeView === 'sources' ? sourceView : activeView === 'verification' ? verificationView : overview;

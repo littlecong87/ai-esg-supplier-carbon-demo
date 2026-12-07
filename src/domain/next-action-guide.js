@@ -24,7 +24,7 @@ export function getNextActionGuide(step, state) {
       const excluded = state.anomalies.length - selected;
       return guide('active', '下一步：生成补件任务', `当前已勾选 ${selected} 项，点击“生成供应商补件任务（${selected} 项）”。若发现选错，可取消勾选；${excluded ? `${excluded} 项未勾选风险不会进入本次任务。` : '本次风险均已纳入补件。'}`, '任务只会带入勾选项；未勾选风险不会自动视为已解决。', 'request-supplement');
     }
-    return guide('ready', '补件任务已生成', '点击页面底部“下一步”，查看供应商提交、AI 自动核验和人工复查。', '完成逐项复查后执行正式核算，再由人工审核放行指标。', 'tour-next');
+    return guide('ready', '补件任务已生成', '点击页面底部“下一步”，查看供应商提交、AI 自动核验和人工复查。', '完成逐项复查后执行指标计算，再由人工审核放行指标。', 'tour-next');
   }
 
   if (step === 4) {
@@ -42,12 +42,12 @@ export function getNextActionGuide(step, state) {
     const taskIds = new Set(state.supplement.closureConditions.map((item) => item.id));
     const risksOutsideTask = state.anomalies.filter((item) => !taskIds.has(item.id) && item.status !== 'closed');
     if (risksOutsideTask.length) {
-      return guide('active', '下一步：记录未纳入项的处理结论', `本次任务外还有 ${risksOutsideTask.length} 项风险。逐项填写处理依据，再点击“记录无需供应商补件”；没有供应商补件任务不等于风险已关闭。`, '所有异常都有补件复查或人工处理记录后，才可执行正式核算。', 'resolve-without-supplement');
+      return guide('active', '下一步：记录未纳入项的处理结论', `本次任务外还有 ${risksOutsideTask.length} 项风险。逐项填写处理依据，再点击“记录无需供应商补件”；没有供应商补件任务不等于风险已关闭。`, '所有异常都有补件复查或人工处理记录后，才可执行指标计算。', 'resolve-without-supplement');
     }
     if (state.supplement.calculation?.status !== 'completed') {
-      return guide('active', '人工复查全部通过', '点击“执行正式核算”，按已确认的边界、功能单位与因子版本生成结果。', '核算结果会记录公式、批次、版本与数据来源；完成后再由人工审核放行。', 'run-formal-calculation');
+      return guide('active', '人工复查全部通过', '点击“执行指标计算”，按已确认的边界、功能单位与因子版本生成结果。', '计算结果会记录公式、批次、版本与数据来源；完成后再由人工审核放行。', 'run-formal-calculation');
     }
-    return guide('active', '正式核算已完成', '核对核算口径和计算结果后，点击“审核结果并放行”。', '放行后可信指标才会进入采购评审。', 'release-metrics');
+    return guide('active', '指标计算已完成', '核对计算口径和计算结果后，点击“审核结果并放行”。', '放行后可信指标才会进入采购评审。', 'release-metrics');
   }
 
   if (step === 5) {

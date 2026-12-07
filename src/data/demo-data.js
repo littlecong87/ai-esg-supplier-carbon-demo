@@ -137,12 +137,12 @@ export const demoData = Object.freeze({
     },
   ],
   portfolioMetrics: [
-    { id: 'supplier-carbon-intensity', label: '供应商产品碳强度', value: '11.8', type: 'tCO₂e / 吨材料' },
-    { id: 'carbon-performance-change', label: '同口径碳绩效变化', value: '−9.9%', type: '2025 基线 13.1 → 当前 11.8' },
     { id: 'remediation-suppliers', label: '当前整改供应商', value: '4 家', type: '待补件 / 高风险 / 整改中' },
     { id: 'remediation-cycle-improvement', label: '整改周期缩短率', value: '33%', type: '平均周期 15 天 → 10 天' },
     { id: 'remediation-on-time-closure', label: '整改按期关闭率', value: '86%', type: '按期关闭 / 已关闭任务' },
     { id: 'procurement-adoption', label: '采购评审采纳率', value: '40%', type: '4 / 10 家供应商已引用' },
+    { id: 'supplier-carbon-intensity', label: '供应商产品碳强度', value: '11.8', type: 'tCO₂e / 吨材料' },
+    { id: 'carbon-performance-change', label: '同口径碳强度变化', value: '下降 9.9%', type: '2025 基线 13.1 → 当前 11.8' },
   ],
   procurementBenchmarks: [
     { id: 'supplier-huachen', name: '华辰新材', material: '高镍正极材料', carbonIntensity: '11.8', dataQuality: '82%', quality: 'A', delivery: '92%', carbonStatus: '待人工审核放行', trusted: false },

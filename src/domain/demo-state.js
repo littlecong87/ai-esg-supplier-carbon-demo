@@ -215,7 +215,7 @@ export function transitionDemo(state, action) {
             },
           },
         },
-        reviewHistory: [...state.reviewHistory, event('formal-calculation-run', '可信指标集', '碳数据核算服务（模拟）', '2026-12-08 15:40')],
+        reviewHistory: [...state.reviewHistory, event('formal-calculation-run', '可信指标集', '指标计算服务', '2026-12-08 15:40')],
       };
     }
     case 'RELEASE_METRICS': {
