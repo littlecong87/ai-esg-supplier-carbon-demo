@@ -100,7 +100,7 @@ function stepFive(state, readOnly, _uiState, guide) {
         <div class="workspace-head"><div><p class="eyebrow">VERIFIED SUPPLIER METRICS</p><h3>华辰新材 · 采购评审参考</h3></div><span class="status status-success">人工审核已放行</span></div>
         ${renderProcurementIndicators(state, { readOnly })}
         ${renderIndicatorGovernance({ readOnly, released: true })}
-        <div class="boundary-box"><strong>AI 与采购决策边界</strong><p>AI 不替代正式碳指标计算或人工审核；系统提供碳绩效和数据质量依据，采购权重、商业条款和最终供应商选择仍由采购负责人决定。</p></div>
+        <div class="boundary-box"><strong>AI 与采购决策边界</strong><p>AI 无权绕过专家审批，也不替代指标计算或人工审核；系统提供碳绩效和数据质量依据，采购权重、商业条款和最终供应商选择仍由采购负责人决定。</p></div>
       </section>
       <section class="citation-card ${state.procurementCitation.accepted ? 'accepted' : ''}">
         <span>评审采纳记录</span><h3>${state.procurementCitation.accepted ? '本次评审已引用可信指标' : '尚未形成业务采纳证据'}</h3><p>${state.procurementCitation.accepted ? `${state.procurementCitation.reviewer} · ${state.procurementCitation.citedAt} · ${citedIndicatorMode}：${citedIndicatorNames || '指标集'}` : '点击引用后，系统记录使用场景、引用人、所选指标和时间。'}</p>
