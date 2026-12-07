@@ -239,10 +239,10 @@
 .view-heading p:not(.eyebrow) { margin: 0; color: var(--ink-700); }
 .view-badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-.kpi-grid article { min-height: 132px; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--white); display: flex; flex-direction: column; }
-.kpi-grid span { color: var(--ink-500); font-size: .78rem; }
-.kpi-grid strong { margin-top: auto; color: var(--navy-900); font-size: 1.6rem; }
-.kpi-grid small { color: var(--green-600); }
+.kpi-grid article { min-height: 156px; padding: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--white); display: grid; grid-template-rows: minmax(2.5em, auto) minmax(0, 1fr) minmax(2.8em, auto); gap: 5px; }
+.kpi-grid span { min-height: 2.5em; color: var(--ink-500); font-size: .78rem; line-height: 1.35; }
+.kpi-grid strong { align-self: end; margin: 0; color: var(--navy-900); font-size: 1.6rem; line-height: 1.12; }
+.kpi-grid small { color: var(--green-600); font-size: .73rem; line-height: 1.4; }
 .dashboard-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 16px; }
 .chart-card, .todo-card, .value-chain-card, .comparison-card, .decision-card, .timeline-card, .impact-card, .about-hero, .production-path { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--white); }
 .card-title { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
