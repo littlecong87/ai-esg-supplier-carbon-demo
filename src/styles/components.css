@@ -655,12 +655,8 @@ button.table-row:hover, .table-row.selected { background: #f0faf7; }
 .procurement-row-action .button { padding: 7px 10px; font-size: .7rem; white-space: nowrap; }
 .procurement-head { color: var(--ink-500); background: var(--surface); font-size: .68rem; font-weight: 800; }
 .procurement-head > span:first-child { color: var(--ink-500); }
-.procurement-decision .card-title { margin-bottom: 18px; }
-.decision-factor-list { display: grid; gap: 9px; margin-bottom: 18px; }
-.decision-factor-list > div { padding: 12px; border: 1px solid var(--line); border-radius: 9px; display: grid; gap: 4px; }
-.decision-factor-list span, .citation-detail-grid small { color: var(--ink-500); font-size: .7rem; }
-.decision-factor-list strong { font-size: .85rem; }
-.decision-factor-list small { color: var(--ink-500); font-size: .7rem; }
+.procurement-view .procurement-grid { grid-template-columns: minmax(0, 1fr); }
+.citation-detail-grid small { color: var(--ink-500); font-size: .7rem; }
 .procurement-citation { gap: 10px; }
 .procurement-citation h2 { margin: 5px 0 0; font-size: 1.2rem; }
 .procurement-citation p { margin: 0; }
