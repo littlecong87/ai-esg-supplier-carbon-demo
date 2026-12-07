@@ -137,12 +137,12 @@ export const demoData = Object.freeze({
     },
   ],
   portfolioMetrics: [
-    { label: '试点供应商', value: '10 家', type: '模拟范围' },
-    { label: '已核验关键字段覆盖率', value: '72%', type: '演示模拟值' },
-    { label: '人工核验工时', value: '-54%', type: '演示模拟值' },
-    { label: '高风险异常处置率', value: '100%', type: '建议试点目标' },
-    { label: '采购评审采纳率', value: '40%', type: '演示模拟值' },
-    { label: '整改按期关闭率', value: '86%', type: '演示模拟值' },
+    { id: 'supplier-carbon-intensity', label: '供应商产品碳强度', value: '11.8', type: 'tCO₂e / 吨材料 · 演示核算样例' },
+    { id: 'carbon-performance-change', label: '同口径碳绩效变化', value: '−9.9%', type: '较 2025 基线变化 · 演示样例' },
+    { id: 'remediation-suppliers', label: '当前整改供应商', value: '4 家', type: '待补件、高风险或整改中 · 演示组合数据' },
+    { id: 'remediation-cycle-improvement', label: '整改周期缩短率', value: '33%', type: '演示模拟 · 平均 15 天缩短至 10 天' },
+    { id: 'remediation-on-time-closure', label: '整改按期关闭率', value: '86%', type: '演示模拟 · 按期关闭任务 / 已关闭任务' },
+    { id: 'procurement-adoption', label: '采购评审采纳率', value: '40%', type: '演示模拟 · 4 / 10 家供应商已有引用' },
   ],
   procurementBenchmarks: [
     { id: 'supplier-huachen', name: '华辰新材', material: '高镍正极材料', carbonIntensity: '11.8', dataQuality: '82%', quality: 'A', delivery: '92%', carbonStatus: '待人工审核放行', trusted: false },

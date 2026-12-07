@@ -13,11 +13,27 @@ export function renderDashboard(state = {}) {
   const verifiedCount = suppliers.filter((item) => item.status === '已核验').length;
   const waitingCount = suppliers.filter((item) => ['待复核', '待补件', '待人工复查', '待正式核算', '待审核放行', '高风险', '整改中'].includes(item.status)).length;
   const highRiskCount = suppliers.filter((item) => item.status === '高风险').length + Number(!state.metricsReleased && anomalies.some((item) => item.severity === '高风险' && item.status !== 'closed'));
+  const remediationSupplierCount = suppliers.filter((item) => ['待补件', '高风险', '整改中'].includes(item.status)).length;
   const citationCount = 4 + Number(Boolean(state.procurementCitation?.accepted));
   const citationRate = citationCount * 10;
-  const portfolioMetrics = demoData.portfolioMetrics.map((metric) => metric.label === '采购评审采纳率'
-    ? { ...metric, value: `${citationRate}%`, type: '演示模拟值 · 4 家存量引用 + 当前批次状态' }
-    : metric);
+  const { carbonIntensity, historicalBaseline, carbonUnit, baselineLabel } = demoData.verifiedMetrics;
+  const carbonChange = ((carbonIntensity - historicalBaseline) / historicalBaseline) * 100;
+  const carbonChangeValue = `${carbonChange < 0 ? '−' : '+'}${Math.abs(carbonChange).toFixed(1)}%`;
+  const portfolioMetrics = demoData.portfolioMetrics.map((metric) => {
+    if (metric.id === 'supplier-carbon-intensity') {
+      return { ...metric, value: `${carbonIntensity}`, type: `${carbonUnit} · ${state.metricsReleased ? '当前批次已审核放行' : '演示样例，待正式核算审核放行'}` };
+    }
+    if (metric.id === 'carbon-performance-change') {
+      return { ...metric, value: carbonChangeValue, type: `${baselineLabel} · 演示比较，不代表单纯口径修正形成减排` };
+    }
+    if (metric.id === 'remediation-suppliers') {
+      return { ...metric, value: `${remediationSupplierCount} 家` };
+    }
+    if (metric.id === 'procurement-adoption') {
+      return { ...metric, value: `${citationRate}%`, type: `演示模拟 · ${citationCount} / 10 家供应商已有引用` };
+    }
+    return metric;
+  });
   const allClosuresVerified = state.supplement?.closureConditions?.length > 0 && state.supplement.closureConditions.every((item) => item.status === 'verified');
   const calculationDone = state.supplement?.calculation?.status === 'completed';
   const scenarioTodo = state.metricsReleased
