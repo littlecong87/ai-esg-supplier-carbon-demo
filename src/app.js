@@ -63,6 +63,8 @@ const uiState = {
   editingFieldId: '',
   fieldOverrides: loadFieldOverrides(),
   selectedRemediationSupplier: 'supplier-huachen',
+  indicatorGovernanceOpen: false,
+  activeGovernanceIndicatorId: '',
 };
 
 function markSession() {
@@ -84,11 +86,15 @@ function applyAction(action) {
 export function renderApp(target, route, currentState) {
   if (route.name === 'landing') {
     uiState.remediationDrawerOpen = false;
+    uiState.indicatorGovernanceOpen = false;
     target.innerHTML = renderLanding();
     document.body.className = 'landing-page';
     return;
   }
 
+  if (route.name !== 'system' || route.module !== 'procurement') {
+    uiState.indicatorGovernanceOpen = false;
+  }
   if (route.name !== 'system' || route.module !== 'remediation') {
     uiState.remediationDrawerOpen = false;
   }
@@ -105,7 +111,10 @@ export function renderApp(target, route, currentState) {
     snapshotStep: route.name === 'tour' ? route.step : null,
     state: currentState,
   });
+  const governanceDialog = target.querySelector('#indicator-governance-dialog');
+  if (uiState.indicatorGovernanceOpen && governanceDialog && !governanceDialog.open) governanceDialog.showModal();
   document.body.classList.toggle('has-remediation-drawer', Boolean(target.querySelector('.remediation-drawer-layer')));
+  document.body.classList.toggle('has-indicator-governance-drawer', Boolean(governanceDialog?.open));
   updateGuidePopoverPosition({ revealTarget: true });
 }
 
@@ -453,6 +462,7 @@ document.addEventListener('click', (event) => {
     navigate('system/expert-review');
   }
   if (action === 'open-evidence') {
+    uiState.indicatorGovernanceOpen = false;
     uiState.activeEvidence = event.target.closest('[data-evidence]').dataset.evidence;
     uiState.activeDataFieldId = '';
     uiState.fieldCategory = 'all';
@@ -509,6 +519,30 @@ document.addEventListener('click', (event) => {
   }
   if (action === 'set-procurement-indicator-mode') {
     applyAction({ type: 'SET_PROCUREMENT_INDICATOR_MODE', mode: event.target.closest('[data-mode]').dataset.mode });
+    return;
+  }
+  if (action === 'open-indicator-governance-drawer') {
+    uiState.indicatorGovernanceOpen = true;
+    const selectedId = state.procurementIndicatorSelection?.selectedIds?.[0];
+    if (selectedId) uiState.activeGovernanceIndicatorId = selectedId;
+    else if (!uiState.activeGovernanceIndicatorId) uiState.activeGovernanceIndicatorId = demoData.reviewIndicators[0]?.id || '';
+    renderCurrentRoute();
+    root.querySelector('#indicator-governance-dialog [data-action="close-indicator-governance-drawer"]')?.focus();
+    return;
+  }
+  if (action === 'close-indicator-governance-drawer') {
+    const dialog = root.querySelector('#indicator-governance-dialog');
+    const closeButton = event.target.closest('button[data-action="close-indicator-governance-drawer"]');
+    if (event.target !== dialog && !closeButton) return;
+    uiState.indicatorGovernanceOpen = false;
+    renderCurrentRoute();
+    root.querySelector('[data-action="open-indicator-governance-drawer"]')?.focus();
+    return;
+  }
+  if (action === 'select-governance-indicator') {
+    uiState.activeGovernanceIndicatorId = event.target.closest('[data-id]').dataset.id;
+    renderCurrentRoute();
+    root.querySelector(`#indicator-governance-dialog [data-action="select-governance-indicator"][data-id="${uiState.activeGovernanceIndicatorId}"]`)?.focus();
     return;
   }
   if (action === 'open-procurement-indicator-picker') {
@@ -579,6 +613,13 @@ window.addEventListener('hashchange', renderCurrentRoute);
 window.addEventListener('resize', scheduleGuidePopoverPosition);
 window.addEventListener('scroll', scheduleGuidePopoverPosition, { passive: true });
 window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && uiState.indicatorGovernanceOpen) {
+    event.preventDefault();
+    uiState.indicatorGovernanceOpen = false;
+    renderCurrentRoute();
+    root.querySelector('[data-action="open-indicator-governance-drawer"]')?.focus();
+    return;
+  }
   if (event.key === 'Escape' && uiState.dictionaryFieldId) {
     uiState.dictionaryFieldId = '';
     renderCurrentRoute();
